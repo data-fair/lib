@@ -1,8 +1,25 @@
 <template>
+  <!-- Right-side panel inside the scrollable main, when the layout has a navigation-right-target -->
+  <Teleport
+    v-if="display.lgAndUp.value && hasNavigationRightTarget"
+    to="#df-navigation-right-target"
+    defer
+  >
+    <v-list
+      data-iframe-height
+      bg-color="background"
+      density="compact"
+    >
+      <v-defaults-provider :defaults="defaults">
+        <slot />
+      </v-defaults-provider>
+    </v-list>
+  </Teleport>
+
   <!-- Right-side navigation drawer for larger screens -->
-   <!-- order=1 is to be to the left of the agent chat -->
+  <!-- order=1 is to be to the left of the agent chat -->
   <v-navigation-drawer
-    v-if="display.lgAndUp.value"
+    v-else-if="display.lgAndUp.value"
     color="background"
     class="pt-6"
     location="right"
@@ -59,6 +76,7 @@
 <script setup lang="ts">
 import { mdiDotsVertical } from '@mdi/js'
 import { useDisplay } from 'vuetify'
+import { hasNavigationRightTarget } from './navigation-right-target.vue'
 
 const display = useDisplay()
 

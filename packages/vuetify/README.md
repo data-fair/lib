@@ -26,7 +26,8 @@ Components are published as `.vue` sources with `<i18n>` blocks: the app compile
 | `@data-fair/lib-vuetify/layout-empty-state.vue` | Empty list state: no data, no search result, optional create button. |
 | `@data-fair/lib-vuetify/theme-switcher.vue` | Theme menu (system, default, dark, high contrast) bound to the session. |
 | `@data-fair/lib-vuetify/lang-switcher.vue` | Language menu bound to the session. |
-| `@data-fair/lib-vuetify/navigation-right.vue` | Right navigation drawer for large screens (actions, filters, table of contents). |
+| `@data-fair/lib-vuetify/navigation-right.vue` | Right panel for large screens (actions, filters, table of contents), a floating button with a menu below: a navigation drawer, or the content of `navigation-right-target.vue` when the layout has one. |
+| `@data-fair/lib-vuetify/navigation-right-target.vue` | Where `navigation-right.vue` renders in a layout whose `v-main` is `scrollable`, so that the scrollbar stays at the edge of the window. |
 | `@data-fair/lib-vuetify/toc.vue` | Table of contents of the page sections, for the right drawer. |
 | `@data-fair/lib-vuetify/section-tabs.vue` | Page section card with title, subtitle, illustration and optional tabs. |
 | `@data-fair/lib-vuetify/tutorial-alert.vue` | Dismissable help message, remembered per id. |
@@ -97,6 +98,21 @@ export default defineConfig({
 import personalMenu from '@data-fair/lib-vuetify/personal-menu.vue'
 import uiNotif from '@data-fair/lib-vuetify/ui-notif.vue'
 </script>
+```
+
+A layout whose `v-main` is `scrollable` (needed by `toc.vue`, which follows the scroll of the main) would get its scrollbar between the content and a right drawer. It places `navigation-right-target.vue` after its content instead, and every `navigation-right.vue` of its pages renders there (Vue 3.5). Without the target the pages keep the drawer.
+
+```vue
+<v-main scrollable>
+  <!-- min-width: 0 lets the content shrink next to the panel -->
+  <div
+    class="flex-grow-1"
+    style="min-width: 0"
+  >
+    <router-view />
+  </div>
+  <df-navigation-right-target />
+</v-main>
 ```
 
 `owner-avatar.vue` takes the raw owner of a resource and labels deleted departments itself (see `useDisplayOwner` in [`@data-fair/lib-vue`](https://www.npmjs.com/package/@data-fair/lib-vue)):

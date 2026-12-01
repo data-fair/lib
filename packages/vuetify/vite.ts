@@ -18,6 +18,7 @@ const components: Record<string, string> = {
   DfLayoutEmptyState: '@data-fair/lib-vuetify/layout-empty-state.vue',
   DfLayoutFetchError: '@data-fair/lib-vuetify/layout-fetch-error.vue',
   DfNavigationRight: '@data-fair/lib-vuetify/navigation-right.vue',
+  DfNavigationRightTarget: '@data-fair/lib-vuetify/navigation-right-target.vue',
   DfOwnerAvatar: '@data-fair/lib-vuetify/owner-avatar.vue',
   DfOwnerPick: '@data-fair/lib-vuetify/owner-pick.vue',
   DfPersonalMenu: '@data-fair/lib-vuetify/personal-menu.vue',
