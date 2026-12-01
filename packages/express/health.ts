@@ -18,6 +18,9 @@ export type HealthCheckStatus = 'ok' | 'warning' | 'error'
 export type HealthCheckResult = { name: string, status: HealthCheckStatus, timeInMs: number, message?: string }
 export type HealthStatus = { status: HealthCheckStatus, message: string, details: HealthCheckResult[] }
 
+// marks the check function of a side dependency (warningOnFailure) with its label
+const sideDependency = Symbol('side-dependency')
+
 // below the 5s timeout of the docker compose healthchecks that call the ping
 const defaultTimeoutMs = 3000
 const defaultSlowMs = 1000
@@ -36,12 +39,12 @@ const runHealthCheck = async (check: HealthCheck, timeoutMs: number, slowMs: num
     if (timeInMs > checkSlowMs) return { name: check.name, status: 'warning', timeInMs, message: `slow: ${timeInMs}ms (over ${checkSlowMs}ms)` }
     return { name: check.name, status: 'ok', timeInMs }
   } catch (err) {
-    return {
-      name: check.name,
-      status: 'error',
-      timeInMs: Math.round(performance.now() - start),
-      message: err instanceof Error ? err.message : String(err)
-    }
+    const message = err instanceof Error ? err.message : String(err)
+    const timeInMs = Math.round(performance.now() - start)
+    // a side dependency (warningOnFailure): its timeout is a warning too, like its failures
+    const sideLabel = (check.fn as { [sideDependency]?: string })[sideDependency]
+    if (sideLabel !== undefined) return { name: check.name, status: 'warning', timeInMs, message: `${sideLabel}: ${message}` }
+    return { name: check.name, status: 'error', timeInMs, message }
   } finally {
     clearTimeout(timer)
   }
@@ -101,13 +104,17 @@ export const createPingHandler = (getChecks: () => HealthCheck[]): RequestHandle
   }
 }
 
-// a side dependency (mails…): the service still works without it, its failure is a warning
-export const warningOnFailure = (label: string, fn: () => Promise<void>) => async (): Promise<HealthCheckOutcome> => {
-  try {
-    await fn()
-  } catch (err) {
-    return { warning: `${label}: ${err instanceof Error ? err.message : String(err)}` }
+// a side dependency (mails…): the service still works without it, its failure is a warning, and so is
+// its timeout (the runner reads the mark)
+export const warningOnFailure = (label: string, fn: () => Promise<void>): (() => Promise<HealthCheckOutcome>) => {
+  const check = async (): Promise<HealthCheckOutcome> => {
+    try {
+      await fn()
+    } catch (err) {
+      return { warning: `${label}: ${err instanceof Error ? err.message : String(err)}` }
+    }
   }
+  return Object.assign(check, { [sideDependency]: label })
 }
 
 // mount it on a router that already restricts access (superadmin); evaluated at every call

@@ -181,4 +181,14 @@ describe('warningOnFailure', () => {
       { warning: 'mails transport: ECONNREFUSED' }
     )
   })
+
+  it('a side dependency that hangs past the timeout is a warning too', async () => {
+    const status = await runHealthChecks([
+      ok('t-mongodb'),
+      { name: 't-smtp', fn: warningOnFailure('mails transport', () => new Promise(() => {})) }
+    ], { timeoutMs: 50 })
+    assert.equal(status.status, 'warning')
+    assert.equal(status.details[1].status, 'warning')
+    assert.equal(status.details[1].message, 'mails transport: timeout after 50ms')
+  })
 })
