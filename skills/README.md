@@ -7,6 +7,7 @@ Skills for AI coding agents that build on the data-fair stack: applications, pro
 | Skill | What it's for |
 | --- | --- |
 | [`data-fair-app`](./data-fair-app/SKILL.md) | Developing a data-fair application (Vue 3 + Vuetify 4 + Vite visualization): creating a new app, migrating a legacy one, the `window.APPLICATION` / `config-schema.json` / `df:*` metas contract, dev server, d-frame embedding, capture and thumbnails, dynamic theme, the session (user, active account, roles) and its i18n, URL and access-key security, RGAA accessibility, root files and Playwright tests. Written in French. |
+| [`data-fair-ui`](./data-fair-ui/SKILL.md) | Interface conventions shared by the service UIs and the data-fair applications (Vue 3 + Vuetify 4): confirmations as menus anchored on their button (no dialog in an iframe), loading, empty and error states, wording, variants and colours, density, spacing, typography, SFC block and attribute order, components and stores, data access, and the eslint block that enforces part of them. |
 | [`data-fair-app-dashboard`](./data-fair-app-dashboard/SKILL.md) | Building dashboards and observatories with `@data-fair/app-dashboards` through the API: a ten-criterion quality bar drawn from the best French observatories, multi-scale territory filters, data audit before design (concepts per scale, vintages, aggregate rows), the `DashboardConfig` anatomy and filter propagation, per sub-app capabilities and traps (app-charts, metrics, atelier-carto, list-details…), the API write cycle and a verification checklist. |
 | [`data-fair-app-upgrades`](./data-fair-app-upgrades/SKILL.md) | Moving existing applications from version X to version Y of their base application: finding the served versions, diffing `config-schema.json` across tags, converting and validating old configurations, private `[MAJ]` copies, rendering comparison, promotion one at a time (`urlDraft` trap), and the per-application catalogue of how old configurations break (app-charts, app-catalog, app-dashboards, atelier-carto, metrics, periodic-series…) with converters. |
 | [`data-fair-processing`](./data-fair-processing/SKILL.md) | Developing a processing plugin: anatomy of the repo, the `prepare`/`run`/`stop` contract and `ProcessingContext`, the processings-specific parts of `processing-config-schema.json` (dataset create/update block, context variables, secrets), writing to datasets (draft mode of a file update, waiting for the journal, `_bulk_lines` errors, primary key), generated types, graceful stop, security (SSRF-safe outbound requests, credentials on redirects and next-page links, remote names in paths, child processes), and porting an old CommonJS plugin to TypeScript+ESM. |
@@ -36,7 +37,7 @@ Install a specific skill only:
 npx skills add data-fair/lib --skill data-fair-processing --skill vjsf
 ```
 
-The plugin skills link to `vjsf` (configuration schemas): install it with them.
+The plugin skills link to `vjsf` (configuration schemas) and `data-fair-app` links to `data-fair-ui` (interface conventions): install the linked skills too.
 
 Target a specific agent (Claude Code, Cursor, etc.):
 
