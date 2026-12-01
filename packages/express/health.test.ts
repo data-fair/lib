@@ -2,7 +2,7 @@ import { describe, it } from 'node:test'
 import { strict as assert } from 'assert'
 import type { Request, Response } from 'express'
 import { _resetLogger } from '@data-fair/lib-node/log.js'
-import { runHealthChecks, createPingHandler, createStatusHandler, type HealthCheck } from './health.js'
+import { runHealthChecks, createPingHandler, createStatusHandler, warningOnFailure, type HealthCheck } from './health.js'
 
 const lines: any[] = []
 _resetLogger({ format: 'json', destination: { write: (s: string) => { for (const l of s.split('\n')) if (l) lines.push(JSON.parse(l)) } } })
@@ -140,6 +140,20 @@ describe('createPingHandler', () => {
     const { req } = await call(createPingHandler(() => [ok('mongodb')]))
     assert.ok(Object.getOwnPropertySymbols(req).some(s => s.description === 'scope-checked'))
   })
+
+  it('shares one evaluation for 5 s: a burst of public pings costs one round of checks', async (t) => {
+    t.mock.timers.enable({ apis: ['Date'] })
+    let evaluations = 0
+    const handler = createPingHandler(() => [{ name: 'b-ldap', fn: async () => { evaluations++ } }])
+    await Promise.all([call(handler), call(handler), call(handler)])
+    assert.equal(evaluations, 1, 'concurrent pings share one evaluation')
+    t.mock.timers.tick(4000)
+    await call(handler)
+    assert.equal(evaluations, 1, 'a ping within 5 s reuses it')
+    t.mock.timers.tick(2000)
+    await call(handler)
+    assert.equal(evaluations, 2, 'a ping after 5 s evaluates again')
+  })
 })
 
 describe('createStatusHandler', () => {
@@ -148,5 +162,23 @@ describe('createStatusHandler', () => {
     const body = res.body as Awaited<ReturnType<typeof runHealthChecks>>
     assert.equal(body.status, 'error')
     assert.equal(body.details.length, 2)
+  })
+
+  it('evaluates at every call: superadmins want the current state', async () => {
+    let evaluations = 0
+    const handler = createStatusHandler(() => [{ name: 'st-mongodb', fn: async () => { evaluations++ } }])
+    await call(handler)
+    await call(handler)
+    assert.equal(evaluations, 2)
+  })
+})
+
+describe('warningOnFailure', () => {
+  it('turns the failure of a side dependency into a warning', async () => {
+    assert.equal(await warningOnFailure('mails transport', async () => {})(), undefined)
+    assert.deepEqual(
+      await warningOnFailure('mails transport', async () => { throw new Error('ECONNREFUSED') })(),
+      { warning: 'mails transport: ECONNREFUSED' }
+    )
   })
 })

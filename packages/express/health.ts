@@ -88,10 +88,30 @@ export const sendPing: (status: Promise<HealthStatus>) => RequestHandler = (stat
   else res.status(200).send('ok')
 }
 
-export const createPingHandler = (getChecks: () => HealthCheck[]): RequestHandler => (req, res, next) =>
-  sendPing(runHealthChecks(getChecks()))(req, res, next)
+// the ping is public: one evaluation is shared for 5s, so a burst of calls costs one round of checks
+// (connections to a database, an LDAP directory, an SMTP server…) whatever the checks; monitors call
+// every minute or more, 5s of staleness changes nothing for them
+const pingMemoMs = 5000
 
-// mount it on a router that already restricts access (superadmin)
+export const createPingHandler = (getChecks: () => HealthCheck[]): RequestHandler => {
+  let memo: { at: number, status: Promise<HealthStatus> } | undefined
+  return (req, res, next) => {
+    if (!memo || Date.now() - memo.at >= pingMemoMs) memo = { at: Date.now(), status: runHealthChecks(getChecks()) }
+    return sendPing(memo.status)(req, res, next)
+  }
+}
+
+// a side dependency (mails…): the service still works without it, its failure is a warning
+export const warningOnFailure = (label: string, fn: () => Promise<void>) => async (): Promise<HealthCheckOutcome> => {
+  try {
+    await fn()
+  } catch (err) {
+    return { warning: `${label}: ${err instanceof Error ? err.message : String(err)}` }
+  }
+}
+
+// mount it on a router that already restricts access (superadmin); evaluated at every call
+// (superadmins want the current state)
 export const createStatusHandler = (getChecks: () => HealthCheck[]): RequestHandler => async (req, res) => {
   res.json(await runHealthChecks(getChecks()))
 }
