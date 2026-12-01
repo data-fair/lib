@@ -44,6 +44,7 @@ Other entry points:
 | --- | --- |
 | `@data-fair/lib-vuetify` | `vuetifySessionOptions(session, cspNonce?)`: Vuetify options (theme, colors, locale, component defaults, `hideDetails: 'auto'` on form fields) from the session. `vuetifyDefaults(lang)`: the same component defaults, for a UI that creates Vuetify without a session. `defaultOptions` is its deprecated predecessor. |
 | `@data-fair/lib-vuetify/vite.js` | `componentsResolver` for `unplugin-vue-components` (`<DfPersonalMenu>`, `<df-owner-avatar>`…), `autoImports` (re-exported from lib-vue) and `settingsPath` for `vite-plugin-vuetify`. |
+| `@data-fair/lib-vuetify/eslint.js` | Flat eslint config of a service UI or an application: lib-utils recommended, eslint-plugin-vue `flat/recommended`, eslint-plugin-vuetify `flat/recommended-v4`, the TypeScript parser for `.vue`, neostandard, the usual rule offs and the UI conventions (`uiConventions`: block order, attribute order, `import type` for type-only imports). Use `export default [...dfVuetify, { ignores: [...] }]`; the plugins stay in the consumer's devDependencies. |
 | `@data-fair/lib-vuetify/style/global.scss` | Global Vuetify styles of the stack. `default.scss` is deprecated. |
 | `@data-fair/lib-vuetify/style/settings.scss` | Vuetify SASS settings, pass it through `settingsPath`. |
 
