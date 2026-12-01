@@ -67,9 +67,61 @@ describe('runHealthChecks', () => {
     assert.deepEqual(status.details.map(d => d.status), ['error', 'error'])
     assert.equal(status.details[0].message, 'boom')
   })
+
+  it('a check returning a warning makes a warning status', async () => {
+    const status = await runHealthChecks([ok('w-mongodb'), { name: 'w-es', fn: async () => ({ warning: 'Health status is yellow' }) }])
+    assert.equal(status.status, 'warning')
+    assert.equal(status.message, 'Warning on : w-es')
+    assert.deepEqual(status.details.find(d => d.name === 'w-es'), { name: 'w-es', status: 'warning', timeInMs: status.details[1].timeInMs, message: 'Health status is yellow' })
+  })
+
+  it('an error wins over a warning', async () => {
+    const status = await runHealthChecks([failing('e-mongodb'), { name: 'e-es', fn: async () => ({ warning: 'yellow' }) }])
+    assert.equal(status.status, 'error')
+    assert.equal(status.message, 'Problem with : e-mongodb; warning on : e-es')
+  })
+
+  it('a slow check is a warning', async () => {
+    const slow: HealthCheck = { name: 's-slow', fn: () => new Promise(resolve => setTimeout(resolve, 60)) }
+    const status = await runHealthChecks([slow], { slowMs: 20 })
+    assert.equal(status.status, 'warning')
+    assert.match(status.details[0].message ?? '', /slow/)
+    // a check may set its own threshold
+    const tolerant = await runHealthChecks([{ ...slow, slowMs: 1000 }], { slowMs: 20 })
+    assert.equal(tolerant.status, 'ok')
+  })
+
+  it('logs a check only when its state changes', async () => {
+    let state: 'ok' | 'warning' | 'error' = 'error'
+    const check: HealthCheck = {
+      name: 'l-flappy',
+      fn: async () => {
+        if (state === 'error') throw new Error('down')
+        if (state === 'warning') return { warning: 'degraded' }
+      }
+    }
+    const codes = () => lines.filter(l => l.check === 'l-flappy').map(l => l.code)
+    await runHealthChecks([check])
+    await runHealthChecks([check])
+    assert.deepEqual(codes(), ['health-check-error'])
+    state = 'warning'
+    await runHealthChecks([check])
+    await runHealthChecks([check])
+    assert.deepEqual(codes(), ['health-check-error', 'health-check-warning'])
+    state = 'ok'
+    await runHealthChecks([check])
+    await runHealthChecks([check])
+    assert.deepEqual(codes(), ['health-check-error', 'health-check-warning', 'health-check-recovered'])
+  })
 })
 
 describe('createPingHandler', () => {
+  it('answers ok on a warning', async () => {
+    const { res } = await call(createPingHandler(() => [{ name: 'p-es', fn: async () => ({ warning: 'yellow' }) }]))
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.body, 'ok')
+  })
+
   it('answers ok', async () => {
     const { res } = await call(createPingHandler(() => [ok('mongodb')]))
     assert.equal(res.statusCode, 200)

@@ -5,22 +5,36 @@ import type { RequestHandler } from 'express'
 import log from '@data-fair/lib-node/log.js'
 import { markScopeChecked } from './session.js'
 
-export type HealthCheck = { name: string, fn: () => Promise<void> }
-export type HealthCheckResult = { name: string, status: 'ok' | 'error', timeInMs: number, message?: string }
-export type HealthStatus = { status: 'ok' | 'error', message: string, details: HealthCheckResult[] }
+// a check throws when its dependency fails (error), returns a warning when the dependency works but
+// is degraded (counted as ok by the ping, shown by the admin status), or returns nothing (ok)
+export type HealthCheckOutcome = void | { warning: string }
+export type HealthCheck = {
+  name: string
+  fn: () => Promise<HealthCheckOutcome>
+  // above this duration a successful check is a warning (default: the runner's slowMs)
+  slowMs?: number
+}
+export type HealthCheckStatus = 'ok' | 'warning' | 'error'
+export type HealthCheckResult = { name: string, status: HealthCheckStatus, timeInMs: number, message?: string }
+export type HealthStatus = { status: HealthCheckStatus, message: string, details: HealthCheckResult[] }
 
 // below the 5s timeout of the docker compose healthchecks that call the ping
 const defaultTimeoutMs = 3000
+const defaultSlowMs = 1000
 
-const runHealthCheck = async (check: HealthCheck, timeoutMs: number): Promise<HealthCheckResult> => {
+const runHealthCheck = async (check: HealthCheck, timeoutMs: number, slowMs: number): Promise<HealthCheckResult> => {
   const start = performance.now()
   let timer: NodeJS.Timeout | undefined
   try {
     const timeout = new Promise<never>((resolve, reject) => {
       timer = setTimeout(() => reject(new Error(`timeout after ${timeoutMs}ms`)), timeoutMs)
     })
-    await Promise.race([Promise.resolve().then(check.fn), timeout])
-    return { name: check.name, status: 'ok', timeInMs: Math.round(performance.now() - start) }
+    const outcome = await Promise.race([Promise.resolve().then(check.fn), timeout])
+    const timeInMs = Math.round(performance.now() - start)
+    if (outcome?.warning) return { name: check.name, status: 'warning', timeInMs, message: outcome.warning }
+    const checkSlowMs = check.slowMs ?? slowMs
+    if (timeInMs > checkSlowMs) return { name: check.name, status: 'warning', timeInMs, message: `slow: ${timeInMs}ms (over ${checkSlowMs}ms)` }
+    return { name: check.name, status: 'ok', timeInMs }
   } catch (err) {
     return {
       name: check.name,
@@ -33,26 +47,45 @@ const runHealthCheck = async (check: HealthCheck, timeoutMs: number): Promise<He
   }
 }
 
-export const runHealthChecks = async (checks: HealthCheck[], opts: { timeoutMs?: number } = {}): Promise<HealthStatus> => {
-  const timeoutMs = opts.timeoutMs ?? defaultTimeoutMs
-  const details = await Promise.all(checks.map(check => runHealthCheck(check, timeoutMs)))
-  const errors = details.filter(d => d.status === 'error')
-  for (const error of errors) {
-    log.warn(`health check ${error.name} failed: ${error.message}`, { code: 'health-check-error', check: error.name })
-  }
-  return {
-    status: errors.length ? 'error' : 'ok',
-    message: errors.length ? ('Problem with : ' + errors.map(e => e.name).join(', ')) : 'Service is ok',
-    details
+// the last state of each check in this process: a check is logged when its state changes, not at
+// every ping of a monitor
+const lastStates = new Map<string, HealthCheckStatus>()
+const logChange = (result: HealthCheckResult) => {
+  const previous = lastStates.get(result.name) ?? 'ok'
+  lastStates.set(result.name, result.status)
+  if (previous === result.status) return
+  if (result.status === 'error') {
+    log.warn(`health check ${result.name} failed: ${result.message}`, { code: 'health-check-error', check: result.name })
+  } else if (result.status === 'warning') {
+    log.warn(`health check ${result.name} degraded: ${result.message}`, { code: 'health-check-warning', check: result.name })
+  } else {
+    log.info(`health check ${result.name} recovered`, { code: 'health-check-recovered', check: result.name })
   }
 }
 
-// public, answers ok or 500 error and nothing else (the details stay in the admin status and the logs)
+export const runHealthChecks = async (checks: HealthCheck[], opts: { timeoutMs?: number, slowMs?: number } = {}): Promise<HealthStatus> => {
+  const timeoutMs = opts.timeoutMs ?? defaultTimeoutMs
+  const slowMs = opts.slowMs ?? defaultSlowMs
+  const details = await Promise.all(checks.map(check => runHealthCheck(check, timeoutMs, slowMs)))
+  for (const result of details) logChange(result)
+  const names = (status: HealthCheckStatus) => details.filter(d => d.status === status).map(d => d.name).join(', ')
+  const errors = names('error')
+  const warnings = names('warning')
+  if (errors) {
+    return { status: 'error', message: 'Problem with : ' + errors + (warnings ? '; warning on : ' + warnings : ''), details }
+  }
+  if (warnings) return { status: 'warning', message: 'Warning on : ' + warnings, details }
+  return { status: 'ok', message: 'Service is ok', details }
+}
+
+// public, answers ok (warnings included) or 500 error and nothing else (the details stay in the
+// admin status and the logs)
 export const sendPing: (status: Promise<HealthStatus>) => RequestHandler = (status) => async (req, res) => {
   markScopeChecked(req)
   const { status: result } = await status
   res.set('Cache-Control', 'no-store')
-  res.status(result === 'ok' ? 200 : 500).send(result)
+  if (result === 'error') res.status(500).send('error')
+  else res.status(200).send('ok')
 }
 
 export const createPingHandler = (getChecks: () => HealthCheck[]): RequestHandler => (req, res, next) =>
