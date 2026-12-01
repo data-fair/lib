@@ -25,6 +25,8 @@ Ce skill guide la création et la maintenance d'applications DataFair (visus, ap
 
 **SKILL COMPLÉMENTAIRE REQUIS : `vjsf`** (dépôt `data-fair/lib`, `skills/vjsf/`) dès qu'on touche au schéma de configuration — vocabulaire `layout`, `getItems`, conditionnels, `discriminator`, i18n `x-i18n-*`, migration vjsf 2 → 3, et les patterns du parc (slider, sélecteur d'icônes MDI, onglets, arrays). Ce skill-ci ne couvre que ce qui est propre aux applications.
 
+**SKILL COMPLÉMENTAIRE REQUIS : `data-fair-ui`** (même dépôt, `skills/data-fair-ui/`) pour les conventions d'interface communes aux services et aux applications : confirmations en `v-menu` (pas de `v-dialog` dans une iframe), états de chargement, vide et erreur, libellés, variantes et couleurs, densité, espacements, typographie Vuetify 4, ordre des blocs SFC et des attributs, composables et stores. Ce skill-ci n'en garde que ce qui est propre aux applications.
+
 **Stack standard** (obligatoire pour les nouveaux projets) :
 - Vue 3.5+, Composition API, `<script setup lang="ts">`
 - Vuetify 4 avec `vite-plugin-vuetify`
@@ -773,12 +775,14 @@ Pour rendre une visualisation réellement bilingue, reprendre le pattern des ser
 
 ```vue
 <i18n lang="yaml">
-fr:
-  noResult: Aucun résultat
 en:
   noResult: No result
+fr:
+  noResult: Aucun résultat
 </i18n>
 ```
+
+Position du bloc (après `<template>`, avant `<script>`) et ordre des langues (`en` puis `fr`) : skill `data-fair-ui`.
 
 puis `const { t } = useI18n()` dans le `<script setup>` (la portée locale est automatiquement déduite dès qu'un bloc `<i18n>` est présent).
 
@@ -905,27 +909,18 @@ marche par coïncidence sur la machine du développeur.
 
 ### Conventions d'interface
 
-- **Classes utilitaires Vuetify plutôt que CSS maison** : ne garde de CSS `scoped` que ce qui n'a pas d'équivalent (une couleur de thème sur fond translucide, `min-height: 0` d'un enfant flex, `scrollbar-gutter`).
+Les règles communes sont dans le skill **`data-fair-ui`** (variantes sans `tonal`, couleurs du thème, typographie MD3, espacements, points de rupture de `useDisplay()`, barre d'actions qui passe à la ligne, confirmations en `v-menu`). Points propres aux applications :
+
 - **Pas de hauteur fixe** (en px ou en %), ni de hauteur calculée par un observateur maison : les hauteurs suivent le contenu. Seule exception, le choix d'une app à hauteur fixe (`h-screen` sur `<v-main>`, défilement interne en flex), qui suit l'écran sans calcul.
-- **Éviter le variant `tonal` pour porter une couleur de la palette** (recommandation, pas une obligation) : le contraste de `primary`, `secondary`, `accent`, `error`, `info`, `warning`, `success` n'est que faiblement garanti sur le fond teinté du `tonal`. Préférer le variant par défaut pour une alerte colorée ; une chip neutre peut rester `tonal`.
-- **Tailles de texte : les classes typographiques de Vuetify** (`text-body-medium`, `text-title-large`…), jamais un `font-size` en px dans un `style`. Les classes sont en `rem` : elles suivent la taille de police réglée dans le navigateur (RGAA 10.4), un px en ligne ne la suit pas. Un réglage de taille numérique de la configuration (curseur 0-9) se traduit en classe par une table, pas en px. Ces classes fixent aussi la graisse : un texte en gras qui en porte une prend `font-weight-bold` en plus.
-- **Couleurs du texte : les classes du thème** (`text-primary`, `text-secondary`, `text-accent`), et **aucune classe** pour la couleur du texte par défaut. `_theme.css` corrige le contraste de ces classes dans chaque thème (clair, sombre, contrasté) ; une couleur écrite en dur ne suit rien. Un `style` en ligne ne reste justifié que pour une couleur **personnalisée** choisie dans la configuration, éclaircie en thème sombre (`adjustForDark` d'app-catalog : luminosité HSL < 0,6 relevée). Dans un schéma, la couleur par défaut d'un texte est donc « Couleur du texte », jamais un `#222222` : enregistré dans chaque configuration, il devient illisible en thème sombre.
-- **Gras visuel : une classe, pas `<strong>`.** Une option « Texte en gras » est un choix de mise en forme : `font-weight-bold` sur l'élément. `<strong>` signale une importance que les technologies d'assistance peuvent restituer ; le réserver à un vrai contenu important, et ne pas dédoubler un élément en paire `<strong>` / `<span>` selon l'option.
-- **Espacements `pl` / `pr` / `ml` / `mr`** plutôt que les variantes logiques `ps` / `pe` / `ms` / `me`.
-- **Points de rupture : ceux de `useDisplay()`, jamais des nombres en dur.** Vuetify 4 suit les classes de fenêtre de Material Design 3 : `sm` 600, **`md` 840** (960 en Vuetify 3), `lg` 1145, `xl` 1545, `xxl` 2138 ; `mobile` vaut vrai sous `lg` par défaut (`mobileBreakpoint: 'lg'`). Une `@media (max-width: 959.98px)` reprise de Vuetify 3 décroche des colonnes `md="6"`, qui s'empilent à 840. Dans une application, `useDisplay()` mesure l'iframe, pas l'écran : c'est la bonne mesure, une visualisation embarquée dans une demi-colonne de portail est étroite sur un grand écran. Quand la mise en page dépend de la largeur d'un élément et non de la fenêtre, le mesurer (`useElementSize`).
-- **Tout se fait à la souris.** Une largeur étroite ne veut pas dire tactile, pour la même raison : poignée de panneau, sections repliables et feuille du bas s'ouvrent et se ferment au clic ; les gestes (glisser) ne sont qu'un plus.
-- **Une barre d'actions qui doit passer à la ligne** n'est pas un `v-card-actions` (flex sans retour à la ligne) : une ligne `d-flex flex-wrap align-center ga-2`, sans `v-row` / `v-col` quand il n'y a pas de grille.
+- **Taille de texte réglable dans la configuration** (curseur 0-9) : traduite en classe typographique par une table, pas en px. Ces classes fixent aussi la graisse : un texte en gras qui en porte une prend `font-weight-bold` en plus.
+- **Couleur personnalisée choisie dans la configuration** : seul cas où un `style` en ligne reste justifié pour une couleur, éclaircie en thème sombre (`adjustForDark` d'app-catalog : luminosité HSL < 0,6 relevée). Dans un schéma, la couleur par défaut d'un texte est donc « Couleur du texte », jamais un `#222222` : enregistré dans chaque configuration, il devient illisible en thème sombre.
+- **Gras visuel : une classe, pas `<strong>`.** Une option « Texte en gras » est un choix de mise en forme : `font-weight-bold` sur l'élément, sans dédoubler un élément en paire `<strong>` / `<span>` selon l'option.
+- **`useDisplay()` mesure l'iframe, pas l'écran** : c'est la bonne mesure, une visualisation embarquée dans une demi-colonne de portail est étroite sur un grand écran. Quand la mise en page dépend de la largeur d'un élément et non de la fenêtre, le mesurer (`useElementSize`).
+- **`tonal` dans une configuration** : une application peut encore proposer la variante en option, mais jamais comme valeur par défaut d'un schéma, et jamais sur une puce colorée par la donnée (`references/accessibility-rgaa.md`).
 
 ### États de chargement et d'erreur (UX)
 
-- Gérer l'état de chargement (`loading` de `useFetch` ou `useAsyncAction`).
-- Gérer l'état d'erreur (snackbar ou `v-empty-state`).
-- Afficher un `v-empty-state` si la configuration est incomplète ou invalide.
-
-> **Composants `@data-fair/lib-vuetify` complémentaires** :
-> - `layout-fetch-error.vue` — page d'erreur complète (404/403/500, SVG thémés, i18n, bouton retour, switch org).
-> - `layout-empty-state.vue` — empty state avec icône, texte i18n et bouton d'action optionnel.
-> Ces composants sont disponibles dans `@data-fair/lib-vuetify` et peuvent être utilisés dans les apps métier ou visus complexes.
+Chargement, liste vide et erreur suivent le skill **`data-fair-ui`** (squelette ou barre de progression, `df-layout-empty-state`, `df-layout-fetch-error`). Propre aux applications : une configuration incomplète ou invalide affiche un `v-empty-state` qui dit quoi choisir, jamais une erreur ni un écran vide.
 
 ## Intégration iframe / d-frame
 
@@ -1300,6 +1295,7 @@ const { data } = useFetch(() => datasetUrl + '/lines', { query: params })
 - [ ] accessibilité : checklist de `references/accessibility-rgaa.md` passée
 - [ ] capture : checklist de `references/capture.md` passée — `triggerCapture` appelé sur tous les chemins terminaux, rendu adapté au contexte de capture, état parlant plutôt qu'initial, lisible à 1050×450
 - [ ] `useFetch` utilisé partout (pas axios / ofetch direct)
+- [ ] conventions du skill `data-fair-ui` : pas de `v-dialog`, états de chargement / vide / erreur, ordre des blocs et des attributs
 - [ ] Réactivité query params OK
 - [ ] Réactivité config draft OK (test mode draft dans DataFair)
 - [ ] État utilisateur dans l'URL
@@ -1334,7 +1330,5 @@ Points clés :
 - **Configurer une application par les outils WebMCP `appConfig_*` de sa page de configuration**, pas par un `PUT /config` brut : l'API ne pose aucun défaut et ne valide pas contre `config-schema.json` (cf. « Défauts et validation : le formulaire, pas l'API »).
 - **Ne jamais modifier** le nom du dépôt, le `name` du `package.json` ni la méta `application-name` d'une application existante : décision humaine (cf. section `application-name`).
 - **Une correction dans `index.html` peut ne pas remonter dans le catalogue.** Les champs Titre, Description, Identifiant d'application, Version, Image et Catégorie de l'écran d'administration des briques font un `$set` direct en base, et la résolution est `baseApp.X || baseApp.meta.X` (`base-applications/operations.ts`) : la valeur saisie gagne toujours sur la méta et **survit aux ré-imports**. Pour revenir à la valeur du code, vider le champ côté administration.
-- Privilégier la logique métier dans les **composables** plutôt que dans les composants.
-- Garder les composants comme des **orchestrateurs** : props, emits, appels aux composables, template.
-- Tout nouveau fichier source doit être `.ts` ou `.vue` avec `lang="ts"`.
+- Découpage en composables et composants, ordre des blocs et des attributs, fichiers `.ts` ou `.vue` en `lang="ts"` : skill `data-fair-ui`.
 - Ajouter les extensions globales de `Window` dans `src/types.d.ts`.
