@@ -46,7 +46,7 @@ Ce skill guide la création et la maintenance d'applications DataFair (visus, ap
 |---|---|---|
 | Contrat DataFair | `references/contract.md` | `window.APPLICATION`, `.dev-config.json`, data-fair distant du dev-server, accessKey, fichiers publics, `index.html` et ses métas (`<title>`, `application-name`, métas à ne pas déclarer), surcharge `_t_*`, capture |
 | Schéma de configuration | `references/config-schema.md` | organisation du formulaire, langue et libellés, pipeline de build, défauts et validation, pièces jointes, sélecteur de jeux de données, schémas de couleur, `x-exports` ; le vocabulaire VJSF est dans le skill `vjsf` |
-| Qualité | `references/quality.md` | réactivité, HTTP, session et droits, sécurité des identifiants, performances, accessibilité, internationalisation (`n()`, bloc `<i18n>` local), conventions d'interface, états de chargement |
+| Qualité | `references/quality.md` | réactivité, HTTP, session et droits, sécurité des identifiants, performances, accessibilité, internationalisation propre aux applications, conventions d'interface, états de chargement (mécanique i18n : skill `data-fair-ui`) |
 | iframe / d-frame | `references/iframe.md` | parent et enfant, paramètres réactifs, fond opaque ou transparent, postMessage, d-frame et redimensionnement |
 | Données | `references/data-fetching.md` | endpoints courants, paramètres communs, formatage des valeurs d'une colonne, `staticFilters` |
 | Fichiers racine et tests | `references/root-files.md` | pièges (ports, peerDependencies, plafonds de version, eslint, e2e contre le dev server, console propre) puis contenus complets à copier |
@@ -147,7 +147,7 @@ Utiliser les fichiers du dossier `snippets/` de ce skill :
 > ```
 > - **`legacy: false`** — sans lui, vue-i18n 11 démarre en mode legacy : déprécié, retiré en v12, et un avertissement s'affiche dans la console de dev.
 > - **`fallbackLocale: 'en'`** — le défaut de `fallbackLocale` est la valeur de `locale`, donc *aucun repli*. simple-directory sert six langues (`fr, en, es, pt, it, de`) alors que les blocs `<i18n>` de `lib-vuetify` n'ont que `fr` et `en` : sans repli, une session `de` affiche les clés brutes (`noResult` au lieu de « Aucun résultat »).
-> - **`numberFormats`** — les formats nommés (`decimal`, `percent`…), cf. « Nombres et pourcentages » de `references/quality.md`. Ne jamais appeler `n(valeur)` nu : seule la clé nommée est mémoïsée.
+> - **`numberFormats`** — les formats nommés (`decimal`, `percent`…), cf. skill `data-fair-ui`, `references/i18n.md`. Ne jamais appeler `n(valeur)` nu : seule la clé nommée est mémoïsée.
 > - **Ne jamais écrire `i18n.global.locale.value = ...`** — en mode legacy `i18n.global.locale` est une string, et l'assignation lève `TypeError: Cannot create property 'value' on string`. C'est de toute façon inutile : un changement de langue ou de thème recharge le document (`session.ts`, `watch(() => state.lang, () => goTo(null))`).
 > Voir `snippets/main.ts` pour le bootstrap complet.
 
@@ -196,7 +196,7 @@ my-visu/
 - [ ] `App.vue` : `<v-app :class="{ 'bg-transparent': embedded }">` avec `embedded = window.self !== window.top` — jamais `bg-transparent` inconditionnel, jamais de règle sur `.v-application`
 - [ ] `<script src="/simple-directory/api/sites/_public.js">` présent **et** `main.ts` en `siteInfo: !window.__PUBLIC_SITE_INFO` — les deux, jamais l'un sans l'autre. Contrôle : lancer les e2e et grepper `refreshSiteInfo is deprecated` dans la sortie ; un seul hit signifie que la session paie encore le fetch bloquant. Attention au faux négatif inverse : un mock qui répond du JSON à tout `**/simple-directory/**` sert du JSON pour `_public.js` aussi, le global reste vide et l'app repasse en silence par le chemin déprécié alors que le code est bon
 - [ ] e2e : un `playwright.config.ts` dès qu'il existe des specs, base `tests/e2e/fixtures.ts` issue de `snippets/e2e-fixtures.ts`, tous les specs importent `test` depuis `./fixtures` (fixture `consoleGuard` automatique), seuls les messages provoqués exprès sont nommés en `expectedConsole`
-- [ ] aucun avertissement `[intlify]` en console pendant les e2e (cf. « Un bloc `<i18n>` local casse `n(v, 'percent')` » de `references/quality.md`)
+- [ ] aucun avertissement `[intlify]` en console pendant les e2e (cf. skill `data-fair-ui`, `references/i18n.md`)
 - [ ] `application-name` = nom du dépôt = nom du paquet, en `[a-z0-9-]`
 - [ ] aucune méta morte (`keywords`, `thumbnail`, `vocabulary-*`, `version`, `title`, `x-capture`, `{VERSION}`)
 - [ ] accessibilité : checklist de `references/accessibility-rgaa.md` passée

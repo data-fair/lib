@@ -20,7 +20,7 @@ description: >
 
 Applies to every Vue 3 + Vuetify 4 UI of the stack: service UIs and data-fair applications. The first part is common to both; the last section is for service UIs only.
 
-Not here: application-only matters (embedding contract, theme overrides `_t_*`, capture, RGAA of charts) live in `data-fair-app`; i18n mechanics in `data-fair-app` ("Internationalisation") and, for services, the service development docs; schemas rendered as forms in `vjsf`.
+Not here: application-only matters (embedding contract, theme overrides `_t_*`, capture, RGAA of charts) live in `data-fair-app`; schemas rendered as forms in `vjsf`.
 
 Rules apply to new and touched code. When the repo disagrees with a rule, follow the rule in the lines you touch and mention the rest; no sweep unless asked.
 
@@ -62,7 +62,7 @@ Details and Vuetify 4 traps: [references/visual.md](references/visual.md).
 - Account roles through `getAccountRole` (lib-vue `session.js`), never recomputed by hand.
 - Look for a Vuetify component or default, then a lib-vue / lib-vuetify export, then a sibling repo, before writing plumbing.
 
-Details and the eslint block that enforces part of this: [references/code.md](references/code.md).
+Details and the eslint block that enforces part of this: [references/code.md](references/code.md). Interface i18n (`<i18n>` blocks, `n()` and named number formats, the local scope trap): [references/i18n.md](references/i18n.md).
 
 ## Service UIs only
 
