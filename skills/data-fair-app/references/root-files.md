@@ -1,6 +1,62 @@
 # Fichiers de configuration racine — contenus complets
 
-Ces fichiers ne se devinent pas et se recopient mal : reprendre celui d'une application maintenue au hasard fait hériter de ses divergences. Les pièges principaux sont résumés dans le SKILL.md ; ce fichier porte les contenus intégraux à copier.
+## Pièges et règles
+
+Ces fichiers ne se devinent pas et se recopient mal : reprendre celui d'une application maintenue au hasard fait hériter de ses divergences.
+
+> **Ce boilerplate est la cible**, inspirée des services (`data-fair`, `catalogs`, `processings`). Sur une **reprise**, migrer vers lui plutôt que d'imiter une application voisine, qui peut en diverger.
+
+Contenus intégraux à copier : **`references/root-files.md`** (package.json et peerDependencies, husky/commitlint, `.nvmrc`, **ports de développement / `.env`**, `.zellij.kdl`, `eslint.config.js`, `tsconfig.json`, `vite.config.ts`, `playwright.config.ts`, `.gitignore`). Les pièges à connaître même sans générer de fichier :
+
+- **Ports de développement dans un `.env` git-ignoré**, générés par `df-dev-env` : sans ça une seule application tourne à la fois. Deux oublis coûteux, tous deux silencieux — `hmr.port` non aligné sur `APP_PORT` (Vite garde un websocket sur 3000 et l'app tient deux ports), et le `dotenv --` manquant devant `zellij` (chaque pane est un process fils, les variables n'y arrivent pas). Sur une application existante encore en ports fixes, la marche à suivre est dans `references/root-files.md` § « Migrer une application existante ».
+- **peerDependencies de `@data-fair/lib-vue` à déclarer explicitement** — `dayjs` est le piège courant : jamais importé directement, son absence ne se voit ni au `type-check` ni au build tant que npm l'a hissé depuis une dépendance transitive, puis casse ailleurs.
+- **`build-types` avant `type-check` et `build`** sur un clone neuf : `src/config/.type/` est git-ignoré et réexporté par `src/config/index.ts` — ordonner la CI en conséquence.
+- **`.nvmrc` obligatoire dès que `.zellij.kdl` existe** (version majeure seule, ex. `24`) : sans lui, chaque pane sort en `[ EXIT CODE: 127 ]` sans aucun message — l'oubli le plus facile en générant les fichiers racine d'un nouveau projet.
+- **eslint : `neostandard({ ts: true })` + vue + vuetify (preset **`flat/recommended-v4`**, pas `flat/recommended` qui est celui de Vuetify 3) + `@data-fair/lib-utils/eslint/recommended.js`**, avec le contournement du double enregistrement du plugin `vue` — obligatoire dès **ESLint 9.39+** — config complète dans `references/root-files.md`.
+- **Deux plafonds de version que « tout mettre à jour » ne doit pas franchir**, à revérifier avant chaque montée plutôt qu'à recopier :
+  - **TypeScript reste en 6.0** (`typescript: ~6.0.x`, avec `vue-tsc` 3). `typescript-eslint` 8.72 déclare encore `typescript: ">=4.8.4 <6.1.0"`. TypeScript 7 est publié ; il sortirait de la plage supportée par le parseur.
+  - **ESLint 10 est désormais possible** avec `neostandard ^0.14` (`eslint: "^9.22.0 || ^10.0.0"`) ; `eslint-plugin-vue`, `eslint-plugin-vuetify` et `@typescript-eslint/parser` acceptent tous la 10. Le plafond « ESLint 9 » ne tenait qu'à `neostandard` 0.13.
+
+  Contrôle : `npm view neostandard peerDependencies` et `npm view typescript-eslint peerDependencies`.
+- **Vuetify 4.3 alourdit le bundle principal d'environ 24 ko gzip** (mesuré sur une même application : 125,6 ko en 4.2.6, 149,8 ko en 4.3.1) : le cœur de Vuetify y importe les composables de `@vuetify/v0` (points de rupture, locale, rtl, observateurs de taille), que l'application ne peut pas éliminer. Avant de passer une application en 4.3+, comparer les tailles de `vite build` et signaler l'écart plutôt que monter à l'aveugle ; une application peut rester épinglée en `~4.2.6`. À revérifier à chaque mineure de Vuetify.
+- **Déclarer `@typescript-eslint/parser`, pas le méta-paquet `typescript-eslint`.** La config nomme le parseur par sa chaîne (`parser: '@typescript-eslint/parser'`) ; le méta-paquet ne servait qu'à le hisser en transitif.
+- **`@data-fair/lib-common-types` va en `devDependencies`** : il n'est consommé qu'en `import type`, donc effacé au build. En `dependencies` il gonfle l'installation de production et la surface de `npm audit --omit=dev` pour rien.
+- **`vueI18n({})` sans option `include`** dans `vite.config.ts` : un `include` hérité de l'ancien plugin fait parser des SFC entiers comme du JSON et le build échoue sur `SyntaxError: Unexpected token '<'` en pointant `ui-notif.vue`.
+- **Police du site cassée en dev seulement** : le dev server de Vite réécrit les URLs root-relative d'`index.html` en `base + url` → le `<link>` vers `/simple-directory/api/sites/_theme.css` part en `/app/simple-directory/…`, servi en `200 text/html` (fallback SPA de Vite), rendu en serif par défaut. Corrigé dans `@data-fair/dev-server` ≥ 2.3.4 (redirection vers son proxy `/simple-directory`) : **mettre à jour la dépendance**, pas de correctif dans l'app.
+- **Husky + commitlint comme les services** : `pre-commit` → `lint` (sans `--fix`), `commit-msg` → commitlint, `pre-push` → `quality` ; config dans un fichier `commitlint.config.ts`, comme tout l'écosystème. Ne pas rejouer les e2e en CI.
+- **`server.warmup.clientFiles` dans `vite.config.ts`** : `warmup: { clientFiles: ['./src/main.ts', './src/**/*.vue'] }`. Sans lui, le serveur ne transforme le graphe de modules qu'à la **première requête**, et la suite e2e court contre ce démarrage à froid. Les symptômes ne ressemblent pas à leur cause : `Execution context was destroyed, most likely because of a navigation` sur le premier `page.evaluate`, ou `Failed to fetch dynamically imported module` dès qu'un composant passe par `defineAsyncComponent`. Le réflexe — un projet Playwright « warmup » monté en `dependencies` d'`e2e` — traite le symptôme et **coûte une page de plus à chaque exécution** ; `server.warmup` traite la cause et sert aussi le développement quotidien.
+- **Tests Playwright dans `tests/`**, `.spec.ts` (jamais `.test.ts`), projets `unit`/`e2e` dans un seul `playwright.config.ts` (`references/root-files.md` § « Tests »), `webServer` conditionné au projet e2e. Des specs sans `playwright.config.ts` ne tournent jamais, et rien ne le signale. Base commune des e2e dans `tests/e2e/fixtures.ts`, à partir de `snippets/e2e-fixtures.ts` (cf. « Stratégie de tests et console propre »).
+
+### Les e2e tournent contre le serveur de développement, pas contre `dist/`
+
+C'est la convention, et elle n'est pas gratuite. Ce qu'il achète : pas de build avant chaque exécution, les traces pointent le fichier source, et `page.route` intercepte les mêmes URL qu'en production.
+
+Ce qu'il ne couvre pas, c'est exactement ce que le bundler change :
+
+| Non testé en dev | Pourquoi ça peut diverger |
+|---|---|
+| Ordre des couches CSS | Il dépend du chunk qui se charge en premier, donc du code splitting — c'est le motif même de la déclaration `@layer` d'`index.html` |
+| Découpage en chunks | `defineAsyncComponent` ne produit un chunk séparé qu'au build |
+| Minification, tree-shaking | Un `import` conservé en dev peut disparaître au build |
+| Réécriture des URLs d'`index.html` | Vite réécrit `/favicon.ico` en `base + favicon.ico` au build, pas en dev |
+
+Aucune de ces divergences n'est théorique : la panne de police décrite plus haut est précisément une divergence dev/build. Un jeu de tests réduit contre `vite preview` (qui sert `dist/`) est le complément naturel — il supprime au passage toute course au démarrage à froid, `preview` ne servant que des fichiers statiques. Forme du `webServer` dans ce cas : `vite build --outDir=dist-test` puis `vite preview --outDir=dist-test`.
+
+> **Vite 8 embarque rolldown** (`rolldown ~1.2.4` en dépendance de `vite`), plus Rollup. Conséquence visible au build : `<script src="/simple-directory/api/sites/_public.js"> in "/index.html" can't be bundled without type="module" attribute`. **Cet avertissement est normal et le script est bien conservé dans `dist/index.html`**. Ne pas le « corriger » en ajoutant `type="module"` : le script doit rester classique pour être exécuté avant le module `main.ts`, qui est différé, sans quoi `window.__PUBLIC_SITE_INFO` n'est pas posé quand `createSession` le teste.
+- **Pas de `.editorconfig`** — aucun dépôt maison n'en a ; le supprimer sur une reprise, une fois `neostandard` en place.
+
+### Stratégie de tests et console propre
+
+- **Les tests unitaires d'abord** : la logique vit dans les utilitaires et les composables (cf. « Notes pour les agents »), c'est là qu'elle se teste, sans navigateur. Les e2e ne servent qu'aux **parcours complets** et aux **visuels**, et ne rejouent jamais ce qu'un test unitaire couvre déjà : un e2e par parcours, pas un par règle.
+- **Console propre, vérifiée par chaque e2e.** Une erreur console est le symptôme le plus souvent oublié : la page s'affiche, le test passe, et l'avertissement Vue, l'échec de requête ou la portée i18n cassée restent invisibles. La fixture `consoleGuard` de `snippets/e2e-fixtures.ts` est **automatique** (`auto: true`) : elle fait échouer tout test sur une erreur ou un avertissement console, ou une exception de page, sans que le spec ait à y penser. Les specs importent donc `test` et `expect` depuis `./fixtures`, jamais depuis `@playwright/test` — un spec qui importe le `test` de Playwright échappe au garde sans rien dire.
+- **Pas de contrôle console écrit à la main dans un spec** (un `page.on('console')` local, filtré sur `[intlify]` ou sur un seul scénario) : il ne couvre que ce scénario-là, et c'est précisément ce que la fixture automatique remplace.
+- **Un message provoqué exprès se nomme, dans le spec qui le provoque** : `test.use({ expectedConsole: ['status of 500'] })`, une sous-chaîne par message. Jamais de filtre large (`type() === 'error'` ignoré, regex sur `Failed`), et jamais au niveau de la fixture pour toute la suite.
+- **La seule exception permanente est `Unexpected token '%'`**, artefact du harnais : Vite sert `index.html` sans substituer `%APPLICATION%`, le script inline ne parse pas, et `window.APPLICATION` vient de `page.addInitScript`. Ne pas tenter de supprimer l'artefact en substituant le placeholder dans un `page.route` sur le document : Chrome considère alors le document comme servi depuis le réseau public et bloque le websocket de Vite vers `localhost` (`ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS`), et `server.hmr: false` ni `server.ws: false` ne retirent ce websocket du client Vite 8.
+- **Appli WebGL (carte maplibre) : `GPU stall due to ReadPixels`** peut remonter plusieurs fois par test dès que le canvas se dessine. C'est un message de performance du pilote GPU logiciel de Chrome headless (SwiftShader) : ni l'application ni maplibre n'appellent `readPixels`, et aucune option de lancement de Chrome ne le fait taire. Inutile de chercher plus loin : le nommer dans `expectedConsole` des specs qui affichent la carte, avec un commentaire qui renvoie ici.
+- **N'écouter que `console` et `pageerror`.** Un écouteur sur l'événement `error` de `window` reçoit aussi `ResizeObserver loop completed with undelivered notifications`, bénin, fréquent avec Vuetify et jamais affiché dans la console du navigateur : du bruit qui ferait échouer des tests sans rien signaler.
+
+
+Ces fichiers ne se devinent pas et se recopient mal : reprendre celui d'une application maintenue au hasard fait hériter de ses divergences. Les pièges principaux sont résumés dans la section suivante ; ce fichier porte les contenus intégraux à copier.
 
 > **Statut** : ce boilerplate est la **cible**, inspirée des services `data-fair` / `catalogs` / `processings`. Sur un nouveau projet, l'appliquer tel quel ; sur une reprise, migrer vers lui.
 
