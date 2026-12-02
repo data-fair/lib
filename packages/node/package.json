@@ -30,10 +30,11 @@
   },
   "peerDependencies": {
     "mongodb": "6",
+    "pino-pretty": "13",
     "prom-client": "15",
     "tough-cookie": "5",
     "ws": "8",
-    "pino-pretty": "13"
+    "@playwright/test": "1"
   },
   "peerDependenciesMeta": {
     "mongodb": {
@@ -50,10 +51,14 @@
     },
     "pino-pretty": {
       "optional": true
+    },
+    "@playwright/test": {
+      "optional": true
     }
   },
   "type": "module",
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "mongodb": "^6.9.0",
     "pino-pretty": "^13.2.0",
     "prom-client": "^15.1.3",

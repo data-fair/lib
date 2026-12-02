@@ -17,6 +17,7 @@ Peer dependencies, all declared optional: install the ones required by the modul
 | `mongodb@6` | `mongo.js`, `locks.js`, `upgrade-scripts.js` |
 | `ws@8` | `ws-client.js` |
 | `tough-cookie@5` | `axios-with-cookies.js`, `axios-auth.js` |
+| `@playwright/test@1` | `playwright-login.js` |
 
 There is no root entry point: import each module by its path.
 
@@ -29,6 +30,7 @@ There is no root entry point: import each module by its path.
 | `@data-fair/lib-node/ssrf.js` | SSRF checks for clients that don't use the agents above: `resolvePublicAddress()`, `publicLookup`, `SsrfError`. |
 | `@data-fair/lib-node/axios-with-cookies.js` | Axios instance with a `tough-cookie` cookie jar. |
 | `@data-fair/lib-node/axios-auth.js` | Axios instance logged into simple-directory with email/password. Integration tests only. |
+| `@data-fair/lib-node/playwright-login.js` | Logged-in Playwright pages for e2e suites: `loginFixtures({ baseUrl })` gives the `page` (language, cache bypass, no session keepalive) and `goToWithAuth(url, user, { org, dep, adminMode }?)` fixtures, `createSessions()` the session cookies of a user, logged in once per worker through simple-directory's password route. Tests only. |
 | `@data-fair/lib-node/log.js` | The logger of the stack: JSON lines on stdout (pretty in dev), implicit context, metrics, `debug` output redirected. |
 | `@data-fair/lib-node/observer.js` | Mini web server exposing Prometheus metrics and CPU/heap profiles. |
 | `@data-fair/lib-node/mongo.js` | `Mongo` connection wrapper (default export: a singleton) with declarative named index management (`configure()`). |
