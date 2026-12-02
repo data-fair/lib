@@ -60,6 +60,13 @@ Both components come from `componentsResolver` of `@data-fair/lib-vuetify/vite.j
 No `v-dialog` in a UI shown in an iframe: every application and every service UI page, whatever the iframe's height mode (sized by its content or fixed with `resize="no"`). In a content-sized frame a dialog centres on the whole frame, often far below the visible part of the page, and its scrim covers the frame only; a fixed frame does not have that problem, but the same page can be embedded both ways, so the rule is the same everywhere. Service pages shown at top level (simple-directory's login) follow it too.
 
 - A confirmation or a short edit form is a `v-menu` anchored on the button that opens it, `:close-on-content-click="false"`, holding a `v-card` (500 px wide, `data-iframe-height` so a content-sized frame grows to show it) with a title, the text or fields, and actions: a `text` Cancel and a `flat` button in the action's colour that names the action ("Delete", "Rename"), never a generic "Confirm" or "OK".
+- A confirmation card reads in this order:
+  1. a title naming the operation as a noun, short, never a question: "Suppression du jeu de données", "Changement de propriétaire";
+  2. the question, first line of the text: `Voulez-vous vraiment supprimer le jeu de données "json" ?`, the resource's name between double quotes, what matters in bold;
+  3. optionally, what it does concretely ("Le jeu de données sera placé dans la corbeille…");
+  4. optionally, a `v-alert` `color="warning"` `variant="outlined"` for the risks or the checks to make before confirming;
+  5. the actions: Annuler, then a button repeating the action's verb ("Supprimer", "Changer le propriétaire"), never Oui / Non, Confirmer, Valider.
+- A message that only informs (a summary after a bulk action) closes with a single "Ok".
 - The action runs from the menu: `loading` shows on its button, the menu closes once the action succeeds and stays open on an error.
 - Fields in such a menu are outlined and compact, with the action button disabled while the form is invalid.
 - Larger or multi-step content (a creation wizard, a long form, a preview) is a page or a sub-page of the routing tree, reachable by URL.
