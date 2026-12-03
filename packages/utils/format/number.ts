@@ -1,0 +1,26 @@
+export interface FormatNumberOptions {
+  /** Three by default, like toLocaleString. */
+  maximumFractionDigits?: number
+  /** False for a number read as a code or an identifier (75001, 123456). */
+  useGrouping?: boolean
+}
+
+const formatters = new Map<string, Intl.NumberFormat>()
+
+/**
+ * A number in the given locale, grouped from 5 digits on ('min2'): 1987 and 2024 stay whole,
+ * 12 345 is grouped, in every language.
+ */
+export function formatNumber (value: number, locale = 'fr', opts: FormatNumberOptions = {}): string {
+  // an Intl.NumberFormat built with options costs about 35 times its format() call: keep one per set
+  const key = `${locale}|${opts.maximumFractionDigits ?? ''}|${opts.useGrouping === false ? 0 : 1}`
+  let formatter = formatters.get(key)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      maximumFractionDigits: opts.maximumFractionDigits,
+      useGrouping: opts.useGrouping === false ? false : 'min2'
+    })
+    formatters.set(key, formatter)
+  }
+  return formatter.format(value)
+}

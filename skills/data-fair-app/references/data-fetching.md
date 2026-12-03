@@ -46,11 +46,18 @@ const items = formatFieldValues(fields[key], raw, { locale: locale.value })  // 
 selon `field.type` (clé de bucket, paramètre d'URL) ; libellé `x-labels` (repli sur la valeur brute) ;
 nom de fichier d'un attachement, hostname d'une page web (concepts) ; date `DD/MM/YYYY` et date-heure
 `DD/MM/YYYY, HH[h]mm` sur `field.format`, **dans le fuseau porté par la valeur** ; Oui/Non (Yes/No,
-et Yes/No hors fr/en) ; nombre groupé par `toLocaleString(locale)`. Les dates gardent ces formats
+et Yes/No hors fr/en) ; nombre par `formatNumber`, groupé à partir de 5 chiffres dans toutes les
+langues (`2024`, `12 345`), sans aucun séparateur avec l'option `useGrouping: false` (numéro,
+identifiant). Les dates gardent ces formats
 en français (défaut) ; une autre `locale` reçoit les formats localisés de dayjs pour cette langue si sa locale dayjs
 est chargée (`01/15/2024 10:00 AM` en anglais), l'anglais sinon. `formatField(item, field)` est la forme historique sur une
 ligne entière. Ne pas réécrire un lookup `x-labels` maison, ni un `dayjs(value).format()` nu (il
 rendrait dans le fuseau du navigateur).
+
+Un nombre calculé hors d'une colonne (diviseur, unité, décimales choisies dans la configuration)
+passe par `formatNumber(value, locale, { maximumFractionDigits, useGrouping })` de
+`@data-fair/lib-utils/format/number.js`, pas par `n(v, { options })` : il garde un `Intl.NumberFormat`
+par jeu d'options, là où `n()` en construit un à chaque appel (environ 35× plus lent).
 
 - **Afficher le libellé, jamais la valeur brute**, partout où la valeur est visible : axes, légendes,
   infobulles, cartes, récapitulatifs, textes de partage, `aria-label`. **Formulaire de configuration

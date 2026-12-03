@@ -61,12 +61,19 @@ describe('formatFieldValue — booleans', () => {
 })
 
 describe('formatFieldValue — numbers', () => {
-  it('groups according to the locale', () => {
-    assert.equal(formatFieldValue(f({ type: 'integer' }), 1234), (1234).toLocaleString('fr'))
-    assert.equal(formatFieldValue(f({ type: 'integer' }), 1234, { locale: 'en' }), '1,234')
+  it('groups from 5 digits on, according to the locale', () => {
+    assert.equal(formatFieldValue(f({ type: 'integer' }), 12345), '12\u202f345')
+    assert.equal(formatFieldValue(f({ type: 'integer' }), 12345, { locale: 'en' }), '12,345')
+  })
+  it('leaves a 4-digit number whole, a year without its concept reads as a year', () => {
+    assert.equal(formatFieldValue(f({ type: 'integer' }), 2024), '2024')
+    assert.equal(formatFieldValue(f({ type: 'integer' }), 2024, { locale: 'en' }), '2024')
+  })
+  it('does not group at all with useGrouping false', () => {
+    assert.equal(formatFieldValue(f({ type: 'integer' }), 75001, { useGrouping: false }), '75001')
   })
   it('coerces a numeric string coming back from a URL param', () => {
-    assert.equal(formatFieldValue(f({ type: 'integer' }), '1234'), (1234).toLocaleString('fr'))
+    assert.equal(formatFieldValue(f({ type: 'integer' }), '12345'), '12\u202f345')
   })
   it('leaves a string-typed column alone — a year with its concept is a string', () => {
     assert.equal(formatFieldValue(f({ type: 'string' }), '2011'), '2011')
@@ -115,7 +122,7 @@ describe('formatField — backward compatibility', () => {
     assert.equal(formatField({ statut: 'A' }, field), 'Actif')
   })
   it('still groups a number in French by default', () => {
-    assert.equal(formatField({ k: 1234 }, f({ type: 'integer' })), (1234).toLocaleString('fr'))
+    assert.equal(formatField({ k: 12345 }, f({ type: 'integer' })), '12\u202f345')
   })
   it('still renders an empty string for a missing key', () => {
     assert.equal(formatField({}, f({ key: 'absent' })), '')
@@ -148,8 +155,7 @@ describe('formatFieldValues', () => {
     assert.deepEqual(formatFieldValues(field, ['A', 'I']), ['Actif', 'Inactif'])
   })
   it('formats an array item by item rather than stringifying the array', () => {
-    assert.deepEqual(formatFieldValues(f({ type: 'integer', separator: ',' }), [1234, 5678]),
-      [(1234).toLocaleString('fr'), (5678).toLocaleString('fr')])
+    assert.deepEqual(formatFieldValues(f({ type: 'integer', separator: ',' }), [12345, 67890]), ['12\u202f345', '67\u202f890'])
   })
   it('drops the empty items of an array', () => {
     assert.deepEqual(formatFieldValues(f({ separator: ',' }), ['a', '', null, 'b']), ['a', 'b'])

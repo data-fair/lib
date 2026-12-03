@@ -25,6 +25,7 @@ Optional peer dependency: `dayjs` (v1), only needed by `format/date-tz.js` and `
 | `@data-fair/lib-utils/sanitize-html.js` | `getSanitizeOpts(defaults)` shared `sanitize-html` options (adds `img`, `class` attributes). |
 | `@data-fair/lib-utils/filters/index.js` | Converts the shared `Filtres` filter objects to REST params (`filter2params`, `filters2params`) or to a lucene query string (`filter2qs`, `filters2qs`, deprecated); `escape`, `filterByDate`. |
 | `@data-fair/lib-utils/format/field.js` | Formats dataset column values for display (`formatFieldValue`, `formatFieldValues`, `formatField`, `getFieldLabel`). |
+| `@data-fair/lib-utils/format/number.js` | `formatNumber(value, locale = 'fr', { maximumFractionDigits, useGrouping })` grouped from 5 digits on (`1987`, `12 345`), one cached `Intl.NumberFormat` per set of options. |
 | `@data-fair/lib-utils/format/bytes.js` | `formatBytes(bytes, locale = 'fr')` human readable sizes (`1,2 Mo`). |
 | `@data-fair/lib-utils/format/date-tz.js` | `dateTimeInOwnTimeZone(value)` returns a dayjs date kept in the offset carried by the string; `explicitOffsetMinutes`. |
 | `@data-fair/lib-utils/format/attachment.js` | `attachmentFilename(url)` and `webPageLabel(url)` short labels for attachment and web page columns. |

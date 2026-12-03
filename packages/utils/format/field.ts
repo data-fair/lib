@@ -5,10 +5,13 @@ import { dateTimeInOwnTimeZone } from './date-tz.js'
 
 dayjs.extend(localizedFormat)
 import { attachmentFilename, webPageLabel } from './attachment.js'
+import { formatNumber } from './number.js'
 
 export interface FormatFieldOptions {
   /** BCP 47 tag, usually session.lang. */
   locale?: string
+  /** False to show a number without any thousands separator, see formatNumber. */
+  useGrouping?: boolean
 }
 
 // Map, not an object literal: a lookup on a key like 'toString' must miss, not walk the prototype chain
@@ -72,7 +75,7 @@ const formatSingleValue = (field: Field, value: unknown, opts: FormatFieldOption
     const [yes, no] = booleanLabels.get(locale.split('-')[0]) ?? booleanLabels.get('en')!
     return coerced ? yes : no
   }
-  if (typeof coerced === 'number') return coerced.toLocaleString(locale)
+  if (typeof coerced === 'number') return formatNumber(coerced, locale, { useGrouping: opts.useGrouping })
   return '' + coerced
 }
 
