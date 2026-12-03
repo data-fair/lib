@@ -210,7 +210,7 @@ my-visu/
 - [ ] Aucune couleur de marque en dur : tout vient du thème, pour que la surcharge `_t_*` s'applique sans code
 - [ ] police du site câblée : `settingsPath` de `@data-fair/lib-vuetify/vite.js` en `configFile`, et `main.ts` qui importe `@data-fair/lib-vuetify/style/global.scss` et **pas** `vuetify/styles`
 - [ ] `createI18n` créé après la session, avec `legacy: false` et `fallbackLocale: 'en'`, sans réassignation de `i18n.global.locale`
-- [ ] Nombres affichés via `n()` / `$n`, jamais `toLocaleString()` ni `toFixed()` nus ; formats de pourcentage déclarés dans `createI18n`
+- [ ] Nombres affichés via un format nommé de `n()` / `$n` (`decimal` avec `useGrouping: 'min2'`) ou `formatNumber` de lib-utils, jamais `toLocaleString()` ni `toFixed()` nus ; formats de pourcentage déclarés dans `createI18n`
 - [ ] Erreurs de config affichées (pas de crash)
 - [ ] Layout responsive
 

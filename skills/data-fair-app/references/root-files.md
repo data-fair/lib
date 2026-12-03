@@ -286,7 +286,7 @@ Aucun dépôt maison n'en a. Sur une reprise, le supprimer — mais seulement ap
     "sourceMap": true,
     "resolveJsonModule": true,
     "esModuleInterop": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
@@ -301,6 +301,8 @@ Aucun dépôt maison n'en a. Sur une reprise, le supprimer — mais seulement ap
 ```
 
 > **`"types": ["node"]` et `@types/node` en devDependencies** : depuis TypeScript 6, `types` vaut `[]` par défaut, les paquets `@types/*` ne sont plus chargés d'office. Sans cette ligne, les specs qui utilisent `Buffer`, `process`, `node:http` ou `node:net` cassent le `type-check` (`Cannot find name 'Buffer'`). Les types de Vite (`import.meta.env`) restent fournis par une référence `/// <reference types="vite/client" />` dans un `.d.ts` de `src/`.
+
+> **`lib` en `ES2023`** : c'est à partir d'ES2023 que TypeScript connaît `useGrouping: 'min2'`, l'option du format nommé `decimal` (skill `data-fair-ui`, `references/i18n.md`). Avec `ES2022`, le `type-check` refuse ce format.
 
 > **Pas de `baseUrl`** : `baseUrl` est déprécié depuis TypeScript 5/6 et sera retiré dans TS 7.0. `paths` résout automatiquement par rapport au dossier du `tsconfig.json` dès lors que les chemins cibles commencent explicitement par `./` (`"./src/*"` et non `"src/*"`).
 

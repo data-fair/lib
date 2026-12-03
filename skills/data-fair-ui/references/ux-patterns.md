@@ -172,7 +172,7 @@ Two-way choices (consent, accept or refuse) are two buttons of the same weight, 
 - No hardcoded text in a template, `aria-label`, `title`, chart label or notification: it goes in the component's `<i18n>` block, in every language.
 - An action names what it does and on what ("Delete the dataset", not "OK"); sibling actions share one verb form (French actions in the infinitive); no "Click here".
 - No jargon or internal ids shown as titles.
-- Numbers and dates through the session locale (`useLocaleDayjs`, `n()` named formats or `toLocaleString(locale)`), never a hand-written format; a non-breaking space before `%` comes from the number format, not from the message.
+- Numbers and dates through the session locale (`useLocaleDayjs`, `n()` named formats or `formatNumber(value, locale)` of lib-utils), never a hand-written format; a non-breaking space before `%` comes from the number format, not from the message.
 - Plain sentences: no long dashes, no inflated adjectives.
 - Renaming an existing label needs the maintainer's approval: propose a table (key, language, current, proposed, why) and apply the approved rows. Typos and untranslated strings can be fixed directly.
 
