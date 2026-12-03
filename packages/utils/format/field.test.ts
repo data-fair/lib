@@ -86,7 +86,7 @@ describe('formatFieldValue — dates', () => {
   })
   it('formats a date-time in the timezone it carries', () => {
     const out = formatFieldValue(f({ format: 'date-time' }), '2024-01-15T10:00:00+01:00')
-    assert.match(out, /^15\/01\/2024, 10h00$/)
+    assert.equal(out, '15 janv. 2024 10:00')
   })
   it('still formats a column that only carries a date concept', () => {
     const field = f({ 'x-refersTo': 'http://schema.org/Date', format: 'date' })
@@ -95,13 +95,13 @@ describe('formatFieldValue — dates', () => {
   it('falls back to the raw value when the date cannot be parsed', () => {
     assert.equal(formatFieldValue(f({ format: 'date' }), 'n/a'), 'n/a')
   })
-  it('keeps the French patterns in French, the default', () => {
+  it('uses the French localized formats in French, the default', () => {
     assert.equal(formatFieldValue(f({ format: 'date' }), '2024-01-15', { locale: 'fr' }), '15/01/2024')
-    assert.equal(formatFieldValue(f({ format: 'date-time' }), '2024-01-15T10:00:00+01:00', { locale: 'fr-FR' }), '15/01/2024, 10h00')
+    assert.equal(formatFieldValue(f({ format: 'date-time' }), '2024-01-15T10:00:00+01:00', { locale: 'fr-FR' }), '15 janv. 2024 10:00')
   })
   it('uses the English localized formats in English', () => {
     assert.equal(formatFieldValue(f({ format: 'date' }), '2024-01-15', { locale: 'en' }), '01/15/2024')
-    assert.equal(formatFieldValue(f({ format: 'date-time' }), '2024-01-15T10:00:00+01:00', { locale: 'en' }), '01/15/2024 10:00 AM')
+    assert.equal(formatFieldValue(f({ format: 'date-time' }), '2024-01-15T10:00:00+01:00', { locale: 'en' }), 'Jan 15, 2024 10:00 AM')
   })
   it('falls back on the English formats for a language whose dayjs locale is not loaded', () => {
     assert.equal(formatFieldValue(f({ format: 'date' }), '2024-01-15', { locale: 'de' }), '01/15/2024')
@@ -109,7 +109,7 @@ describe('formatFieldValue — dates', () => {
   it('uses the formats of a language once its dayjs locale is loaded', async () => {
     await import('dayjs/locale/es.js')
     assert.equal(formatFieldValue(f({ format: 'date' }), '2024-01-15', { locale: 'es' }), '15/01/2024')
-    assert.equal(formatFieldValue(f({ format: 'date-time' }), '2024-01-15T10:00:00+01:00', { locale: 'es-ES' }), '15/01/2024 10:00')
+    assert.equal(formatFieldValue(f({ format: 'date-time' }), '2024-01-15T10:00:00+01:00', { locale: 'es-ES' }), '15 de ene de 2024 10:00')
   })
   it('falls back to the raw value in English too', () => {
     assert.equal(formatFieldValue(f({ format: 'date' }), 'n/a', { locale: 'en' }), 'n/a')

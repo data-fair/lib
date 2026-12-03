@@ -44,13 +44,13 @@ const items = formatFieldValues(fields[key], raw, { locale: locale.value })  // 
 
 `formatFieldValue` rend, dans cet ordre : vide → `''` ; coercition d'une chaîne `'true'` / `'1234'`
 selon `field.type` (clé de bucket, paramètre d'URL) ; libellé `x-labels` (repli sur la valeur brute) ;
-nom de fichier d'un attachement, hostname d'une page web (concepts) ; date `DD/MM/YYYY` et date-heure
-`DD/MM/YYYY, HH[h]mm` sur `field.format`, **dans le fuseau porté par la valeur** ; Oui/Non (Yes/No,
+nom de fichier d'un attachement, hostname d'une page web (concepts) ; date (`L`, `15/01/2024`) et
+date-heure (`lll`, `15 janv. 2024 10:00`) sur `field.format`, les mêmes formats que la table de
+data-fair, **dans le fuseau porté par la valeur** ; Oui/Non (Yes/No,
 et Yes/No hors fr/en) ; nombre par `formatNumber`, groupé à partir de 5 chiffres dans toutes les
 langues (`2024`, `12 345`), sans aucun séparateur avec l'option `useGrouping: false` (numéro,
-identifiant). Les dates gardent ces formats
-en français (défaut) ; une autre `locale` reçoit les formats localisés de dayjs pour cette langue si sa locale dayjs
-est chargée (`01/15/2024 10:00 AM` en anglais), l'anglais sinon. `formatField(item, field)` est la forme historique sur une
+identifiant). Les formats de date suivent la `locale` : français et anglais sont chargés
+(`Jan 15, 2024 10:00 AM`), une autre langue a besoin de sa locale dayjs importée, l'anglais sinon. `formatField(item, field)` est la forme historique sur une
 ligne entière. Ne pas réécrire un lookup `x-labels` maison, ni un `dayjs(value).format()` nu (il
 rendrait dans le fuseau du navigateur).
 

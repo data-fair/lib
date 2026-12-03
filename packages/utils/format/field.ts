@@ -1,6 +1,7 @@
 import type { Field } from '@data-fair/lib-common-types/application/index.js'
 import dayjs from 'dayjs'
 import localizedFormat from 'dayjs/plugin/localizedFormat.js'
+import 'dayjs/locale/fr.js'
 import { dateTimeInOwnTimeZone } from './date-tz.js'
 
 dayjs.extend(localizedFormat)
@@ -61,14 +62,13 @@ const formatSingleValue = (field: Field, value: unknown, opts: FormatFieldOption
   if (concept === 'attachment') return attachmentFilename('' + coerced)
   if (concept === 'webPage') return webPageLabel('' + coerced)
 
-  // trigger on `format`, like data-fair's own table does. French (the default) keeps its historical
-  // patterns; another language reads its dayjs localized formats (L, L LT) when that dayjs locale is loaded
-  // (import 'dayjs/locale/xx.js' to support one), dayjs itself falls back on English otherwise
+  // trigger on `format`, with the same localized formats as data-fair's own table (L, lll). French and
+  // English are loaded here; another language needs its dayjs locale imported ('dayjs/locale/xx.js'),
+  // dayjs itself falls back on English otherwise
   if (field.format === 'date-time' || field.format === 'date') {
     const d = dateTimeInOwnTimeZone(coerced)
     if (!d.isValid()) return '' + coerced
-    if (locale.startsWith('fr')) return d.format(field.format === 'date-time' ? 'DD/MM/YYYY, HH[h]mm' : 'DD/MM/YYYY')
-    return d.locale(locale.split('-')[0]).format(field.format === 'date-time' ? 'L LT' : 'L')
+    return d.locale(locale.split('-')[0]).format(field.format === 'date-time' ? 'lll' : 'L')
   }
 
   if (typeof coerced === 'boolean') {
