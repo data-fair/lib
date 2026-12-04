@@ -56,6 +56,7 @@ Details and Vuetify 4 traps: [references/visual.md](references/visual.md).
 
 - SFC blocks in this order: `<template>`, `<i18n lang="yaml">` (`en` then `fr`, same keys), `<script setup lang="ts">`, `<style scoped>`.
 - Imports: `import type` lines first; the real extension on every relative and alias import (`./foo.ts`, `./bar.vue`, `@data-fair/lib-vue/session.js`); API code through `#api/types`, `#api/doc`, `#api/*`.
+- A service UI gives `componentsResolver` of `@data-fair/lib-vuetify/vite.js` to unplugin-vue-components (`Components({ dts, resolvers: [componentsResolver] })`) and uses the lib-vuetify components (`df-toc`, `df-navigation-right`…) without importing them; an application without that plugin imports them.
 - Attributes in the `vue/attributes-order` order (`v-for`, `v-if`, `ref`/`key`/`v-slot`, `v-model`, other directives), then bound props, static props, bare booleans, then `@events`.
 - Pages hold layout and data; logic goes into composables; a child component when a block has its own data or state, or is reused. Component files in kebab-case, `<domain>-<thing>.vue`.
 - Stores: no pinia; a module singleton or a provide/inject store with a `Symbol` key, loading its data with `useFetch` at creation.

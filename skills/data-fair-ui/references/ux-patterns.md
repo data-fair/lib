@@ -53,7 +53,7 @@ The empty message waits for the end of the first fetch: test `loading` before te
 - An embed whose fetch fails shows a message, never an empty block (a content-sized iframe would collapse to nothing).
 - An application whose configuration is incomplete renders a `v-empty-state` that says what to choose (`data-fair-app`).
 
-Both components come from `componentsResolver` of `@data-fair/lib-vuetify/vite.js`, or an explicit import of `@data-fair/lib-vuetify/layout-empty-state.vue` / `layout-fetch-error.vue`.
+Both components come from `componentsResolver` of `@data-fair/lib-vuetify/vite.js` in a service UI; an application without unplugin-vue-components imports `@data-fair/lib-vuetify/layout-empty-state.vue` / `layout-fetch-error.vue`.
 
 ## Confirmations, edit forms, dialogs
 
