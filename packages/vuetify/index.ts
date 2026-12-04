@@ -45,38 +45,47 @@ export function vuetifySessionOptions (session: Session, cspNonce?: string): Vue
         }
       }
     },
-    defaults: {
-      VCard: {
-        // white card with light grey border by default
-        variant: 'flat',
-        border: 'sm'
-      },
-      VColorPicker: {
-        mode: 'hex'
-      },
-      VColorInput: {
-        // the text-field input is sufficient
-        hideInputs: true
-      },
-      VCheckbox: {
-        color: 'primary'
-      },
-      VSwitch: {
-        color: 'primary'
-      },
-      VAutocomplete: {
-        autocomplete: 'suppress'
-      },
-      VSelect: {
-        autocomplete: 'suppress'
-      },
-      VCombobox: {
-        autocomplete: 'suppress'
-      },
-      VTimePicker: {
-        // vuetify defaults to 'ampm' whatever the locale; it is only the convention in english
-        format: session.lang.value === 'en' ? 'ampm' : '24hr'
-      }
+    defaults: vuetifyDefaults(session.lang.value)
+  }
+}
+
+export function vuetifyDefaults (lang: string): NonNullable<VuetifyOptions['defaults']> {
+  return {
+    // no reserved messages area under a field unless a message shows: spacing comes from the layout
+    // only the VInput based fields declare hideDetails, so only they read this global default
+    global: {
+      hideDetails: 'auto'
+    },
+    VCard: {
+      // white card with light grey border by default
+      variant: 'flat',
+      border: 'sm'
+    },
+    VColorPicker: {
+      mode: 'hex'
+    },
+    VColorInput: {
+      // the text-field input is sufficient
+      hideInputs: true
+    },
+    VCheckbox: {
+      color: 'primary'
+    },
+    VSwitch: {
+      color: 'primary'
+    },
+    VAutocomplete: {
+      autocomplete: 'suppress'
+    },
+    VSelect: {
+      autocomplete: 'suppress'
+    },
+    VCombobox: {
+      autocomplete: 'suppress'
+    },
+    VTimePicker: {
+      // vuetify defaults to 'ampm' whatever the locale; it is only the convention in english
+      format: lang === 'en' ? 'ampm' : '24hr'
     }
   }
 }

@@ -25,13 +25,13 @@
     <v-sheet>
       <h3
         v-if="rangeMode"
-        class="text-h6 px-2"
+        class="text-title-large px-2"
       >
         {{ t('pickRange') }}
       </h3>
       <h3
         v-else
-        class="text-h6 px-2"
+        class="text-title-large px-2"
       >
         {{ t('pickDate') }}
       </h3>

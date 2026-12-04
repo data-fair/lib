@@ -1,7 +1,7 @@
 <template>
   <label
     v-if="props.label"
-    class="text-body-2 text-medium-emphasis ml-2"
+    class="text-body-medium text-medium-emphasis ml-2"
   >{{ label }}</label>
   <v-row
     v-if="model && model.length"
@@ -17,7 +17,7 @@
         density="compact"
       />
     </v-col>
-    <span class="pb-6">~</span>
+    <span>~</span>
     <v-col class="pl-0">
       <v-text-field
         v-model="end"

@@ -42,7 +42,7 @@ Other entry points:
 
 | Import path | Description |
 | --- | --- |
-| `@data-fair/lib-vuetify` | `vuetifySessionOptions(session, cspNonce?)`: Vuetify options (theme, colors, locale, component defaults) from the session. `defaultOptions` is its deprecated predecessor. |
+| `@data-fair/lib-vuetify` | `vuetifySessionOptions(session, cspNonce?)`: Vuetify options (theme, colors, locale, component defaults, `hideDetails: 'auto'` on form fields) from the session. `vuetifyDefaults(lang)`: the same component defaults, for a UI that creates Vuetify without a session. `defaultOptions` is its deprecated predecessor. |
 | `@data-fair/lib-vuetify/vite.js` | `componentsResolver` for `unplugin-vue-components` (`<DfPersonalMenu>`, `<df-owner-avatar>`…), `autoImports` (re-exported from lib-vue) and `settingsPath` for `vite-plugin-vuetify`. |
 | `@data-fair/lib-vuetify/style/global.scss` | Global Vuetify styles of the stack. `default.scss` is deprecated. |
 | `@data-fair/lib-vuetify/style/settings.scss` | Vuetify SASS settings, pass it through `settingsPath`. |
