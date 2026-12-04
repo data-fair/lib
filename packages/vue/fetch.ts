@@ -41,9 +41,9 @@ export function useFetch<T> (url: MaybeRefOrGetter<OptionalUrl>, options: UseFet
     error.value = null
     if (abortController) abortController.abort()
     loading.value = true
-    abortController = new AbortController()
+    const controller = abortController = new AbortController()
     try {
-      data.value = await ofetch<T>(fullUrl.value, { signal: abortController.signal })
+      data.value = await ofetch<T>(fullUrl.value, { signal: controller.signal })
     } catch (err: any) {
       if (err.name !== 'AbortError' && err.cause?.name !== 'AbortError') {
         error.value = err
@@ -52,7 +52,8 @@ export function useFetch<T> (url: MaybeRefOrGetter<OptionalUrl>, options: UseFet
         }
       }
     }
-    loading.value = false
+    // an aborted request leaves loading to the one that replaced it
+    if (controller === abortController) loading.value = false
     return data.value
   }
 

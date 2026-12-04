@@ -25,13 +25,13 @@ Import each module by its path, with the `.js` extension.
 | --- | --- |
 | `@data-fair/lib-vue/session.js` | Reactive session of the simple-directory user (identity, active account, roles, lang, theme, site info) and its actions (login, logout, switch organization, admin mode…). |
 | `@data-fair/lib-vue/fetch.js` | `useFetch`: reactive GET with ofetch, refetched when the URL or query changes, errors sent to ui-notif. |
-| `@data-fair/lib-vue/edit-fetch.js` | `useEditFetch`: fetch a resource, edit a local copy, save it back (PATCH or PUT) with a dirty flag. |
 | `@data-fair/lib-vue/async-action.js` | `useAsyncAction`: wrap an async function with `loading`, `error` and success/error notifications. |
 | `@data-fair/lib-vue/ui-notif.js` | Shared UI notification (displayed by `@data-fair/lib-vuetify/ui-notif.vue`, or posted to the parent frame in an iframe). |
 | `@data-fair/lib-vue/reactive-search-params.js` | URL query parameters as a reactive object, plus typed helpers (`useStringSearchParam`, `useBooleanSearchParam`, `useNumberSearchParam`, `useStringsArraySearchParam`). |
 | `@data-fair/lib-vue/ws.js` | `useWS`: websocket client with channel subscriptions and automatic reconnection. |
 | `@data-fair/lib-vue/locale-dayjs.js` | A dayjs instance in the session language, with the `localizedFormat`, `relativeTime` and `duration` plugins. |
 | `@data-fair/lib-vue/owner.js` | `useDisplayOwner`: labels of owners whose department was deleted. |
+| `@data-fair/lib-vue/breadcrumbs.js` | `setBreadcrumbs` and `usePageBreadcrumbs`: the page's breadcrumb trail, posted to the parent frame when embedded (the back-office renders it), kept in the `breadcrumbs` ref for a standalone UI to render. |
 | `@data-fair/lib-vue/leave-guard.js` | `useLeaveGuard`: confirm before leaving a page (route change or unload) with unsaved changes. |
 | `@data-fair/lib-vue/concept-filters.js` | Keep the `_c_` concept filters (and `_d_<datasetId>_` dataset filters) of the search params. |
 | `@data-fair/lib-vue/selection.js` | Parse inter-app selection filters (`_c_…` / `_d_…` targeting a visualization's selection field). |
