@@ -18,7 +18,7 @@
     "@data-fair/lib-utils": "^1.1.0",
     "@data-fair/lib-validation": "^1.0.0",
     "agentkeepalive": "^4.5.0",
-    "axios": "^1.7.7",
+    "axios": "^1.22.0",
     "cacheable-lookup": "^7.0.0",
     "cookie": "^0.7.2",
     "debug": "^4.4.3",
@@ -29,12 +29,12 @@
     "semver": "^7.6.3"
   },
   "peerDependencies": {
+    "@playwright/test": "1",
     "mongodb": "6",
     "pino-pretty": "13",
     "prom-client": "15",
     "tough-cookie": "5",
-    "ws": "8",
-    "@playwright/test": "1"
+    "ws": "8"
   },
   "peerDependenciesMeta": {
     "mongodb": {
