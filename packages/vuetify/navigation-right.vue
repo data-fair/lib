@@ -19,7 +19,7 @@
   <!-- Right-side navigation drawer for larger screens -->
   <!-- order=1 is to be to the left of the agent chat -->
   <v-navigation-drawer
-    v-else-if="display.lgAndUp.value"
+    v-else-if="display.lgAndUp.value && mounted"
     color="background"
     class="pt-6"
     location="right"
@@ -42,7 +42,7 @@
 
   <!-- Floating action button for smaller screens -->
   <v-fab
-    v-else
+    v-else-if="!display.lgAndUp.value"
     size="small"
     color="primary"
     location="top right"
@@ -74,11 +74,17 @@
 </template>
 
 <script setup lang="ts">
+import { shallowRef, onMounted } from 'vue'
 import { mdiDotsVertical } from '@mdi/js'
 import { useDisplay } from 'vuetify'
 import { hasNavigationRightTarget } from './navigation-right-target.vue'
 
 const display = useDisplay()
+
+// a target placed after the page in the layout is only known once the page is mounted:
+// the drawer waits for it, or the panel would show in a drawer then move to the target
+const mounted = shallowRef(false)
+onMounted(() => { mounted.value = true })
 
 const defaults = {
   VListItem: {
