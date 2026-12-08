@@ -1,4 +1,4 @@
-import type { ProcessingContext, LogFunctions } from '@data-fair/lib-common-types/processings.js'
+import type { ProcessingContext, LogFunctions, ProcessingMail } from '@data-fair/lib-common-types/processings.js'
 import type { AxiosInstance } from 'axios'
 import chalk from 'chalk'
 import dayjs from 'dayjs'
@@ -114,7 +114,7 @@ export function context (initialContext: any, config: ProcessingTestConfig, debu
     patchConfig: async () => {},
     cleanup: async () => {}
   }
-  processingContext.sendMail = async (mail: string) => processingContext.log.testInfo('send email', mail)
+  processingContext.sendMail = async (mail: ProcessingMail) => processingContext.log.testInfo('send email', mail)
   processingContext.patchConfig = async (patch: { datasetMode: string; dataset: any; }) => {
     processingContext.log.testInfo('received config patch', patch)
     if (patch.datasetMode === 'update' && patch.dataset) createdDataset = patch.dataset

@@ -40,8 +40,23 @@ export interface ProcessingContext<TProcessingConfig = any, TPluginConfig = any>
   log: LogFunctions
   axios: AxiosInstance
   ws: DataFairWsClient
-  sendMail: (mail: string) => Promise<void>
+  sendMail: (mail: ProcessingMail) => Promise<void>
   patchConfig: (patch: { datasetMode: string, dataset: any }) => Promise<void>
+}
+
+/**
+ * Mail sent through the nodemailer transport of the worker. Attachments carry their content:
+ * the worker refuses attachments read from a local path or fetched from a URL.
+ */
+export interface ProcessingMail {
+  from?: string
+  to: string | string[]
+  cc?: string | string[]
+  replyTo?: string
+  subject: string
+  text?: string
+  html?: string
+  attachments?: { filename: string, content: string | Uint8Array, contentType?: string }[]
 }
 
 /**
