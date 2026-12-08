@@ -30,6 +30,18 @@ describe('formatNumber', () => {
     assert.equal(formatNumber(1.23456, 'fr', { maximumFractionDigits: 2 }), '1,23')
     assert.equal(formatNumber(1.23456, 'fr'), '1,235')
   })
+  it('writes a number below 0.001 in scientific notation instead of 0', () => {
+    assert.equal(formatNumber(4.9e-4), '4,9E-4')
+    assert.equal(formatNumber(-3.70912e-9), '-3,709E-9')
+    assert.equal(formatNumber(4.9e-4, 'en'), '4.9E-4')
+    assert.equal(formatNumber(0), '0')
+    assert.equal(formatNumber(0.001), '0,001')
+    assert.equal(formatNumber(12500.5), '12 500,5')
+    assert.equal(formatNumber(1987), '1987')
+  })
+  it('rounds a small number to the maximum number of decimals when one is given', () => {
+    assert.equal(formatNumber(4.9e-4, 'fr', { maximumFractionDigits: 2 }), '0')
+  })
   it('groups a negative number the same way', () => {
     assert.equal(formatNumber(-1987, 'en'), '-1987')
     assert.equal(formatNumber(-12345, 'en'), '-12,345')
