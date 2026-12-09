@@ -14,8 +14,8 @@ Peer dependencies, all declared optional: install the ones required by the modul
 | --- | --- |
 | `prom-client@15` | `observer.js`, `http-agents.js` and everything built on them (`axios.js`, `events-queue.js`…); without it `log.js` does not count log lines |
 | `pino-pretty@13` | pretty output of `log.js` in dev (falls back to JSON without it) |
-| `mongodb@6` | `mongo.js`, `locks.js`, `upgrade-scripts.js` |
-| `ws@8` | `ws-client.js` |
+| `mongodb@7` | `mongo.js`, `locks.js`, `upgrade-scripts.js` (driver 6 is no longer accepted: it has no fix for GHSA-qmhq-mh7j-xr7c) |
+| `ws@^8.23.0` | `ws-client.js` |
 | `tough-cookie@5` | `axios-with-cookies.js`, `axios-auth.js` |
 | `@playwright/test@1` | `playwright-login.js` |
 
