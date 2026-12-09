@@ -129,7 +129,7 @@ async function runScripts (db: Db, basePath: string, isFresh?: () => Promise<boo
 async function listScripts (scriptsRoot: string) {
   const dirs = readdirSync(scriptsRoot)
     .filter(dir => statSync(path.join(scriptsRoot, dir)).isDirectory())
-    .sort()
+    .sort(semver.compare)
   return dirs.map(dir => {
     return {
       version: dir,
