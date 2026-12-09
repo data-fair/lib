@@ -1,6 +1,6 @@
 {
   "name": "@data-fair/lib-node",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "description": "Small nodejs related utility functions for the data-fair stack.",
   "files": [
     "**/*.js",
