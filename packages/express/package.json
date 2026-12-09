@@ -16,7 +16,7 @@
     "build": "cd .. && npm run build"
   },
   "peerDependencies": {
-    "@data-fair/lib-node": "^3.0.0",
+    "@data-fair/lib-node": "^3.0.0 || ^4.0.0",
     "express": "5",
     "ws": "^8.23.0"
   },
