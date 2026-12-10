@@ -29,6 +29,8 @@ Optional peer dependency: `dayjs` (v1), only needed by `format/date-tz.js` and `
 | `@data-fair/lib-utils/format/bytes.js` | `formatBytes(bytes, locale = 'fr')` human readable sizes (`1,2 Mo`). |
 | `@data-fair/lib-utils/format/date-tz.js` | `dateTimeInOwnTimeZone(value)` returns a dayjs date kept in the offset carried by the string; `explicitOffsetMinutes`. |
 | `@data-fair/lib-utils/format/attachment.js` | `attachmentFilename(url)` and `webPageLabel(url)` short labels for attachment and web page columns. |
+| `@data-fair/lib-utils/compact-json/iterate.js`, `stream.js`, `check.js`, `rows.js` | Reads the `format=compact-json` of data-fair's `/lines` (`iterateCompactJson` over a whole text, `readCompactJson` streaming), checks a body against its contract (`checkCompactJson`) and holds its rows as arrays (`columnIndex`), or accessor objects (`rowClass`, `withAccessors`), with their measured comparison: [compact-json/README.md](./compact-json/README.md). |
+| `@data-fair/lib-utils/text-lines.js` | `textLines(chunks)` splits text chunks into lines, `decodeText(body)` decodes a byte stream (a fetch body); both async iterators. |
 | `@data-fair/lib-utils/maps.js` | `bbox2zoom(bbox)` and `svgToDataURL(svgStr)`. |
 | `@data-fair/lib-utils/in-iframe.js` | `inIframe` boolean, true when the page runs inside an iframe (browser only). |
 | `@data-fair/lib-utils/webgl-supported.js` | `isWebglSupported()` (browser only). |
