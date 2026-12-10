@@ -136,6 +136,8 @@ Deux patterns selon le besoin :
 
 > **Règle** : dès qu'un sélecteur propose `primary`, il propose **toujours aussi `secondary` et `accent`** — jamais `primary` seul. Les trois couleurs de thème forment le contrat minimal d'un portail.
 
+> **Libellés** : les couleurs du thème portent les libellés de portals, pour qu'un même choix se lise pareil dans le portail et dans l'application : `primary` « Primaire », `secondary` « Secondaire », `accent` « Accentuée », `surface` « Couleur des surfaces », `surface-inverse` « Couleur inversée des surfaces », `background` « Couleur du fond de page », dans cet ordre. Source : [`common-defs/schema.ts`](https://github.com/data-fair/portals/blob/main/api/types/common-defs/schema.ts).
+
 ```json
 {
   "type": "object",
@@ -151,7 +153,7 @@ Deux patterns selon le besoin :
           "oneOf": [
             { "const": "primary", "title": "Primaire" },
             { "const": "secondary", "title": "Secondaire" },
-            { "const": "accent", "title": "Accent" }
+            { "const": "accent", "title": "Accentuée" }
           ]
         }
       }

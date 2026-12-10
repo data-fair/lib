@@ -131,7 +131,7 @@ Les palettes proposées par défaut dans le schéma de configuration doivent res
 
 ## Structuration du contenu — critère 9.1
 
-Pas de titre vide (`<h3></h3>` rendu par un composant dont le contenu est conditionnel), pas de saut de niveau. Un document embarqué qui affiche plusieurs blocs de contenu doit les structurer par une hiérarchie de titres.
+Le document porte un `<h1 class="d-sr-only">` avec le titre de l'application (`application.title`, sinon un nom générique traduit), premier enfant de `v-main` : invisible, il donne au lecteur d'écran le titre de la page (axe `page-has-heading-one`). Pas de titre vide (`<h3></h3>` rendu par un composant dont le contenu est conditionnel), pas de saut de niveau. Un document embarqué qui affiche plusieurs blocs de contenu doit les structurer par une hiérarchie de titres.
 
 ## Constats relevés sur le parc
 
