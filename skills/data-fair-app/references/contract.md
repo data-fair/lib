@@ -41,6 +41,8 @@ window.APPLICATION = {
 
 > **État local, jamais commité.** Le fichier n'est pas obligatoire : `df-dev-server` démarre sans (la configuration injectée vaut alors `{}`) et le crée à la première sauvegarde depuis son UI. Il appartient au développeur, pas au dépôt — c'est déjà ainsi que le dépôt `dev-server` lui-même le traite. En reprise, `git rm --cached .dev-config.json` : la ligne de `.gitignore` seule n'a aucun effet sur un fichier déjà suivi.
 
+> **Données jetables.** `.dev-config.json` et `.dev-attachments/` sont un brouillon de travail : l'agent les modifie, les remplace ou les supprime librement (repro, démo, test d'une option), sans copie de sauvegarde ni restauration de la version précédente, et sans le signaler comme un point en suspens.
+
 > **Amorçage d'un clone neuf** : ne pas chercher à écrire une configuration à la main. L'UI du dev-server sait **copier une configuration d'une application réelle** hébergée sur le data-fair distant (elle liste les applications de même version mineure). C'est le chemin prévu, et il ne demande rien de commité.
 
 > **Portabilité** : depuis `@data-fair/dev-server` 2.5.0, la configuration est stockée avec ses URLs distantes (`https://koumoul.com/...`) et les origines sont réécrites vers le proxy local **à l'injection**, plus au stockage. Un `.dev-config.json` ne contient donc aucun `localhost` ni aucun port : il s'échange entre développeurs et survit à un `df-dev-env --force`. Si on en croise un qui porte encore `http://localhost:5888/...`, il fonctionne — une réécriture de transition le rattrape sur les chemins proxifiés — mais il date d'avant 2.5.0.
