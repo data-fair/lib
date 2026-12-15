@@ -110,7 +110,7 @@ husky ^9.1.7 · @commitlint/cli ^19.8 · @commitlint/config-conventional ^19.8
 
 ```
 .husky/pre-commit → npm run lint
-.husky/commit-msg → npx --no-install commitlint --edit ""
+.husky/commit-msg → npx --no-install commitlint --edit "$1"
 .husky/pre-push   → npm run quality
 ```
 

@@ -112,7 +112,7 @@ npm run lint
 ```
 `.husky/commit-msg`:
 ```
-npx --no-install commitlint --edit ""
+npx --no-install commitlint --edit "$1"
 ```
 `.husky/pre-push`:
 ```
