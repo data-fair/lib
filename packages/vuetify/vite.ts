@@ -12,6 +12,7 @@ export { autoImports } from '@data-fair/lib-vue/vite.js'
  * Used internally by {@link componentsResolver}.
  */
 const components: Record<string, string> = {
+  DfApplicationError: '@data-fair/lib-vuetify/application-error.vue',
   DfColorsPreview: '@data-fair/lib-vuetify/colors-preview.vue',
   DfDateMatchFilter: '@data-fair/lib-vuetify/date-match-filter.vue',
   DfDateRangePicker: '@data-fair/lib-vuetify/date-range-picker.vue',

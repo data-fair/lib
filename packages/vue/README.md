@@ -34,6 +34,7 @@ Import each module by its path, with the `.js` extension.
 | `@data-fair/lib-vue/breadcrumbs.js` | `setBreadcrumbs` and `usePageBreadcrumbs`: the page's breadcrumb trail, posted to the parent frame when embedded (the back-office renders it), kept in the `breadcrumbs` ref for a standalone UI to render. |
 | `@data-fair/lib-vue/leave-guard.js` | `useLeaveGuard`: confirm before leaving a page (route change or unload) with unsaved changes. |
 | `@data-fair/lib-vue/concept-filters.js` | Keep the `_c_` concept filters (and `_d_<datasetId>_` dataset filters) of the search params. |
+| `@data-fair/lib-vue/application-error.js` | `reportApplicationError`: tell data-fair that a data-fair application cannot render (`POST {application.href}/error`), once per message, failures ignored. |
 | `@data-fair/lib-vue/selection.js` | Parse inter-app selection filters (`_c_…` / `_d_…` targeting a visualization's selection field). |
 | `@data-fair/lib-vue/deep-diff.js` | `computedDeepDiff` / `watchDeepDiff`: computed and watch that ignore changes of reference without changes of content. |
 | `@data-fair/lib-vue/auto-scroll-bottom.js` | `useAutoScrollBottom`: stick to the bottom of a growing region (logs, chat) until the user scrolls up. |

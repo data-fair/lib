@@ -23,6 +23,7 @@ Components are published as `.vue` sources with `<i18n>` blocks: the app compile
 | `@data-fair/lib-vuetify/ui-notif.vue` | Snackbar queue displaying the notifications of `@data-fair/lib-vue/ui-notif.js` (silent in an iframe, the parent displays them). |
 | `@data-fair/lib-vuetify/ui-notif-alert.vue` | Inline alert for one notification (e.g. the `notif` of `useAsyncAction`). |
 | `@data-fair/lib-vuetify/layout-fetch-error.vue` | Error page for a failed fetch (not found, forbidden with account switch, server error). |
+| `@data-fair/lib-vuetify/application-error.vue` | State of a data-fair application that cannot render (incomplete configuration, missing column, deleted dataset, or a free text), reported to data-fair with `reportApplicationError`. |
 | `@data-fair/lib-vuetify/layout-empty-state.vue` | Empty list state: no data, no search result, optional create button. |
 | `@data-fair/lib-vuetify/theme-switcher.vue` | Theme menu (system, default, dark, high contrast) bound to the session. |
 | `@data-fair/lib-vuetify/lang-switcher.vue` | Language menu bound to the session. |
