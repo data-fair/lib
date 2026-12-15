@@ -160,4 +160,4 @@ Les règles communes sont dans le skill **`data-fair-ui`** (variantes sans `tona
 
 ## États de chargement et d'erreur (UX)
 
-Chargement, liste vide et erreur suivent le skill **`data-fair-ui`** (squelette ou barre de progression, `df-layout-empty-state`, `df-layout-fetch-error`). Propre aux applications : une configuration incomplète ou invalide affiche un `v-empty-state` qui dit quoi choisir, jamais une erreur ni un écran vide.
+Chargement, liste vide et erreur suivent le skill **`data-fair-ui`** (squelette ou barre de progression, `df-layout-empty-state`, `df-layout-fetch-error`). Propre aux applications : une application qui ne peut pas s'afficher (configuration incomplète, colonne indispensable absente, dataset supprimé) affiche `@data-fair/lib-vuetify/application-error.vue`, qui dit quoi faire et signale le problème à data-fair, jamais une erreur technique ni un écran vide (`error-reporting.md`).

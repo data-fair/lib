@@ -65,6 +65,9 @@ export async function setupMocks (page: Page, application: Record<string, unknow
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(mockSite) })
   })
 
+  // the application reports what keeps it from rendering, in every mode (references/error-reporting.md)
+  await page.route(`${application.href}/error`, (route) => route.fulfill({ status: 204 }))
+
   // defined before any script of the page; `writable: false` makes the inline assignment
   // of index.html unable to overwrite it. Init scripts also run in every iframe (d-frame
   // embeds, about:blank): keep them to the top window. An app that embeds data-fair views
@@ -73,6 +76,17 @@ export async function setupMocks (page: Page, application: Record<string, unknow
     if (window.self !== window.top) return
     Object.defineProperty(window, 'APPLICATION', { configurable: true, enumerable: true, writable: false, value: app })
   }, application)
+}
+
+/** Messages the application reported to data-fair (POST {href}/error) since the page loaded. */
+export function collectReports (page: Page, application: Record<string, unknown>): string[] {
+  const reports: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url() === `${application.href}/error`) {
+      reports.push((request.postDataJSON() as { message: string }).message)
+    }
+  })
+  return reports
 }
 
 export async function gotoApp (page: Page, query = ''): Promise<void> {

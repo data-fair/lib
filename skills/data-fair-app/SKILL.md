@@ -48,6 +48,7 @@ Ce skill guide la création et la maintenance d'applications DataFair (visus, ap
 | Schéma de configuration | `references/config-schema.md` | organisation du formulaire, langue et libellés, pipeline de build, défauts et validation, pièces jointes, sélecteur de jeux de données, schémas de couleur, `x-exports` ; le vocabulaire VJSF est dans le skill `vjsf` |
 | Qualité | `references/quality.md` | réactivité, HTTP, session et droits, sécurité des identifiants, performances, accessibilité, internationalisation propre aux applications, conventions d'interface, états de chargement (mécanique i18n : skill `data-fair-ui`) |
 | iframe / d-frame | `references/iframe.md` | parent et enfant, paramètres réactifs, fond opaque ou transparent, postMessage, d-frame et redimensionnement |
+| Signaler qu'on ne peut pas s'afficher | `references/error-reporting.md` | composant d'erreur partagé, signalement à data-fair dans tous les modes, situations et messages standard, colonnes indispensables, dataset supprimé, ce qu'on ne signale jamais, tests e2e |
 | Données | `references/data-fetching.md` | endpoints courants, paramètres communs, formatage des valeurs d'une colonne, `staticFilters` |
 | Fichiers racine et tests | `references/root-files.md` | pièges (ports, peerDependencies, plafonds de version, eslint, e2e contre le dev server, console propre) puis contenus complets à copier |
 | Autres | `references/accessibility-rgaa.md`, `capture.md`, `embeds-params.md`, `endpoints-datafair.md`, `filters-url-convention.md`, `migration-guide.md` | checklists RGAA et capture, paramètres d'embed, API data-fair, filtres dans l'URL, migration legacy |
@@ -96,7 +97,6 @@ Utiliser les fichiers du dossier `snippets/` de ce skill :
 | `snippets/hot-reload.ts` | Rendre la config réactive en mode draft (df:sync-config="true") |
 | `snippets/draft-qs-filter.ts` | **Déprécié** — ancienne sync `staticFilters` → `qsFilter` (abandonnée : plus de `qs` pour les filtres statiques) |
 | `snippets/schema-static-filters.ts` | Définition VJSF des filtres statiques prédéfinis (`in`, `out`, `interval`, `starts`, `exists`, `notExists`) |
-| `snippets/report-config-error.ts` | Remonter une erreur de config à DataFair (`POST /error`, mode draft) |
 | `snippets/d-frame.ts` | Intégration d'autres vues DataFair via d-frame (côté parent + côté enfant) |
 | `snippets/schema-xexports.ts` | Génération de types TypeScript (`x-exports`) |
 | `snippets/schema-color.ts` | Couleurs (string hex + pattern thème/custom, piège `format: "hexcolor"`) |
@@ -211,7 +211,7 @@ my-visu/
 - [ ] police du site câblée : `settingsPath` de `@data-fair/lib-vuetify/vite.js` en `configFile`, et `main.ts` qui importe `@data-fair/lib-vuetify/style/global.scss` et **pas** `vuetify/styles`
 - [ ] `createI18n` créé après la session, avec `legacy: false` et `fallbackLocale: 'en'`, sans réassignation de `i18n.global.locale`
 - [ ] Nombres affichés via un format nommé de `n()` / `$n` (`decimal` avec `useGrouping: 'min2'`) ou `formatNumber` de lib-utils, jamais `toLocaleString()` ni `toFixed()` nus ; formats de pourcentage déclarés dans `createI18n`
-- [ ] Erreurs de config affichées (pas de crash)
+- [ ] Impossible de s'afficher (config incomplète, colonne indispensable absente, dataset supprimé) : `application-error.vue` de lib-vuetify, qui signale à data-fair dans tous les modes, et un test e2e par situation (`references/error-reporting.md`)
 - [ ] Layout responsive
 
 ## Migration
