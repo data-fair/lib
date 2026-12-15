@@ -15,7 +15,7 @@ Ne jamais appeler `POST /error` à la main, ni le réserver au mode brouillon : 
 | Qui ouvre l'application | Ce que devient le signalement |
 |---|---|
 | Un admin, dans le formulaire de configuration (`draft=true`) | `errorMessageDraft` : message au-dessus du formulaire, bouton Valider désactivé |
-| Un admin, sur l'application publiée (back-office, ou connecté sur un portail) | `status: 'error'`, `errorMessage` et une notification, jusqu'à la prochaine écriture de la config |
+| Un admin, sur l'application publiée (back-office, ou connecté sur un portail) | `status: 'error'`, `errorMessage` et une notification, jusqu'à la prochaine écriture de la config (revalider la même suffit une fois le dataset réparé) |
 | Un visiteur sans le droit de modifier la config | 403, ignoré sans bruit par `reportApplicationError` |
 | L'aperçu de l'assistant | le message est dans le rapport de l'aperçu ; hors brouillon, l'application passe aussi en erreur si l'utilisateur peut modifier la config |
 
@@ -42,25 +42,31 @@ Le message signalé est « titre. texte », dans la langue de la personne qui ou
 
 data-fair rafraîchit le `schema` de `configuration.datasets` quand il sert l'application (`refreshConfigDatasetsRefs`, `api/src/applications/utils.ts`) : `window.APPLICATION.configuration.datasets[i].schema` est le schéma actuel, sans requête de plus. Une colonne renommée ou supprimée depuis le paramétrage en est absente.
 
+Le schéma n'est présent que si le sélecteur de dataset du `config-schema.json` le demande (`select=id,title,schema` dans l'URL de `getItems`, et `schema` dans les `properties` de l'item). Sans lui, le contrôle des colonnes est inactif en production alors que les tests sur mocks passent. Schéma absent : ne rien bloquer.
+
 Chaque application décide quelles colonnes l'empêchent de s'afficher :
 
 - un graphique qui perd la colonne de son axe ou de sa valeur ne peut plus rien montrer : `fieldNotFound` ;
 - une légende de carte qui perd la colonne de sa couleur est fausse : `fieldNotFound` ;
-- une fiche de carte qui perd un champ secondaire reste utilisable : ne pas bloquer, afficher la fiche sans ce champ.
+- une fiche de carte qui perd un champ secondaire reste utilisable : ne pas bloquer, afficher la fiche sans ce champ et retirer la colonne de la requête.
 
-Vérifier avant la première requête de données : une requête sur une colonne absente répond une erreur que l'application afficherait sinon comme une panne. Exemple, dans le `createConfig` de l'application :
+data-fair répond 400 à toute la requête dès qu'une seule colonne citée est inconnue (`select`, `sort`, `field`, `metric_field`, `extra_metrics`, filtre). Une colonne secondaire envoyée dans la requête principale bloque donc aussi, tant qu'elle n'en est pas retirée. Cela vaut pour les filtres prédéfinis qui produisent un paramètre (`Object.keys(filters2params([filter])).length`) ; les filtres par concept (`_c_`) sont ignorés par l'API quand ils ne correspondent à rien. Ne jamais bloquer sur une colonne calculée (clé en `_`, comme `_i`), elle peut manquer au schéma.
+
+Vérifier avant la première requête de données, l'application afficherait sinon ce refus comme une panne. Exemple, dans le `createConfig` de l'application :
 
 ```ts
 const missingField = computed(() => {
   const keys = schema.value?.map(p => p.key)
   if (!keys || error.value) return undefined
-  return [config.value.sourceField, config.value.targetField].find(f => f?.key && !keys.includes(f.key))
+  const filters = (config.value.filters ?? []).filter(f => Object.keys(filters2params([f])).length)
+  return [config.value.sourceField, config.value.targetField, ...filters.map(f => f.field)]
+    .find(f => f?.key && !f.key.startsWith('_') && !keys.includes(f.key))
 })
 ```
 
 ## Le dataset supprimé
 
-La première requête de données répond 404. Passer `notifError: false` à cette requête `useFetch`, afficher `datasetNotFound` sur un 404 et garder la notification pour les autres échecs :
+La première requête de données répond 404 (et les autres aussi : une application qui en envoie plusieurs applique ceci à chacune, sinon une notification technique s'ajoute à l'écran d'erreur). Passer `notifError: false` à cette requête `useFetch`, afficher `datasetNotFound` sur un 404 et garder la notification pour les autres échecs :
 
 ```ts
 const { data, error: fetchError } = useFetch(url, { query, notifError: false })
