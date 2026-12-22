@@ -291,6 +291,7 @@ const messages: Record<string, Record<string, string>> = {
     'theme.hcDark': 'sombre à contraste élevé',
     readableWarning: 'la couleur {colorName} ({colorCode}) du thème {themeName} n\'est pas suffisamment lisible par-dessus la couleur {bgColorName} ({bgColorCode})',
     readableWarningAggregated: 'la couleur {colorName} ({colorCode}) du thème {themeName} n\'est pas suffisamment lisible par-dessus : {bgList}',
+    readableWarningAttenuated: 'la couleur {colorName} ({colorCode}) du thème {themeName} est lisible à pleine opacité, mais les textes secondaires, atténués à 87 %, ne respectent pas tous les critères d\'accessibilité par-dessus : {bgList}',
     bgSolid: '{bgColorName} ({bgColorCode})',
     bgTonal: 'variante tonale {baseName} ({tonalBgCode}) sur {bgColorName}',
     authProvider: 'du fournisseur d\'identité {title}',
@@ -323,6 +324,7 @@ const messages: Record<string, Record<string, string>> = {
     'theme.hcDark': 'high contrast dark',
     readableWarning: 'the {colorName} color ({colorCode}) of {themeName} theme is not sufficiently readable over the {bgColorName} color ({bgColorCode})',
     readableWarningAggregated: 'the {colorName} color ({colorCode}) of {themeName} theme is not sufficiently readable over: {bgList}',
+    readableWarningAttenuated: 'the {colorName} color ({colorCode}) of {themeName} theme is readable at full opacity, but secondary texts, attenuated to 87%, do not meet all the accessibility criteria over: {bgList}',
     bgSolid: '{bgColorName} ({bgColorCode})',
     bgTonal: 'tonal variant of {baseName} ({tonalBgCode}) on {bgColorName}',
     authProvider: 'auth provider {title}',
@@ -353,6 +355,9 @@ const messages: Record<string, Record<string, string>> = {
 const getMessage = (locale: 'en' | 'fr', messageKey: string, params: Record<string, string> = {}) => {
   return microTemplate(messages[locale][messageKey] as string, params)
 }
+
+// medium-emphasis-opacity of https://github.com/data-fair/lib/blob/main/packages/vuetify/index.ts
+const mediumEmphasisOpacity = 0.87
 
 export function getColorsWarnings (locale: 'en' | 'fr', colors: Colors, themeName: string, readableOptions: tinycolor.WCAG2Options): string[] {
   if (locale !== 'fr' && locale !== 'en') locale = 'en'
@@ -411,6 +416,24 @@ export function getColorsWarnings (locale: 'en' | 'fr', colors: Colors, themeNam
       colorCode: c.colorCode,
       themeName: getMessage(locale, `theme.${themeName}`),
       bgList: c.bgs.join('; ')
+    }))
+  }
+
+  const attenuatedBgs = new Map<string, string[]>()
+  for (const color of ['background', 'surface'] as const) {
+    const textColor = colors[`on-${color}`]
+    const bgColor = colors[color]
+    if (!textColor || !bgColor || !tinycolor.isReadable(textColor, bgColor, readableOptions)) continue
+    if (tinycolor.isReadable(tinycolor.mix(bgColor, textColor, mediumEmphasisOpacity * 100), bgColor, readableOptions)) continue
+    const bg = getMessage(locale, 'bgSolid', { bgColorCode: bgColor, bgColorName: getMessage(locale, color) })
+    attenuatedBgs.set(textColor, [...(attenuatedBgs.get(textColor) ?? []), bg])
+  }
+  for (const [colorCode, bgs] of attenuatedBgs) {
+    warnings.push(getMessage(locale, 'readableWarningAttenuated', {
+      colorName: getMessage(locale, 'text'),
+      colorCode,
+      themeName: getMessage(locale, `theme.${themeName}`),
+      bgList: bgs.join('; ')
     }))
   }
   return warnings
