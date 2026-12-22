@@ -14,7 +14,7 @@
 - Errors: `color="error"`, never `color="text-error"`.
 - Destructive actions: `warning`.
 - Anything AI (assistant buttons, agent chat actions) in `secondary`, its default, at a readable size.
-- No `medium-emphasis` on text that must stay readable (cards, lists): the session options already set opacities for contrast.
+- `text-medium-emphasis` is fine for secondary text (a date, a hint, a caption) on `background` or `surface`: lib-vuetify sets its opacity to 0.87, which stays above AA (AAA in high contrast) with the default themes. Never on a coloured background (`bg-primary`, a coloured card): the class takes the colour of `on-background` whatever the container, and the text can disappear.
 
 ## Shape and elevation
 
@@ -29,7 +29,7 @@ There is no global density rule; the guidance:
 - Keep density consistent between similar components on a screen (all the fields of a form, all the chips of a list) and between services for the same pattern.
 - Do not change the density of existing components in passing: it is a visual change of its own, decided as such.
 - No per-service global density override in `main.ts`: a shared default belongs in lib-vuetify `vuetifySessionOptions`.
-- Chips are `size="small" density="compact"` by default.
+- Chips are `size="small"` by default, without `density`; `x-small` in a dense list or table.
 
 ## Field details (`hide-details`)
 
@@ -39,7 +39,14 @@ A standalone UI that does not use `vuetifySessionOptions` (openapi-viewer) sets 
 
 ## Spacing and layout
 
-- Spacing utility classes in even steps only (`pa-2`, `mt-4`, `ga-2`, `my-6`), never odd ones (`mt-3`, `mb-5`). Fix odd steps in the lines you touch; no sweep.
+- Spacing utility classes follow the role, not the eye:
+  - 1 (4px) inside an element, such as an icon and its text;
+  - 2 (8px) between related elements;
+  - 4 (16px) between blocks, and below a page or section title;
+  - 10 (40px) above a section heading (`mt-10 mb-4`), the bottom margin of `df-section-tabs`; 8 (32px) above a sub-heading inside a section.
+- A search or filter row keeps the same gaps on every page: 16px to the list or table below it, never glued.
+- No 3, no 5 or other odd step above 1. Print layouts are left alone.
+- One margin per gap: a margin on a row plus one on the heading inside it add up. Two `v-row` in sequence are already 24px apart, and that margin absorbs a smaller `mb-*` on the first one.
 - `pl` / `pr` / `ml` / `mr` rather than the logical `ps` / `pe` / `ms` / `me`.
 - Heights follow the content: no fixed height, no height computed by an observer. A full-screen layout uses `h-screen` and flex.
 - Breakpoints from `useDisplay()`, never hard-coded pixels. Vuetify 4 follows MD3 window classes: `sm` 600, `md` 840 (960 in Vuetify 3), `lg` 1145, `xl` 1545. In an iframe, `useDisplay()` measures the frame, which is the right measure.

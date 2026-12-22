@@ -16,8 +16,8 @@ In an iframe, lib-vue's `sendUiNotif` posts the notification to `window.top` and
 - Lists of resources: cards by default, an optional list mode; the user's choice is remembered only on the main catalogues.
 - A list page: skeletons while loading, `df-layout-empty-state` when empty (with the create action), cards, and the right panel (`df-navigation-right`) holding create, search, facets and the actions on the list.
 - A resource page: `df-layout-fetch-error` when the resource fetch fails or is forbidden, `df-section-tabs` for its sections, actions in the right panel.
-- Card text stays readable (no `medium-emphasis`); dates on cards use one term ("Updated on"), details go in hover cards rather than plain tooltips.
-- Chips: `size="small" density="compact"`.
+- The main text of a card keeps the full text colour, `text-medium-emphasis` is for its secondary lines (`visual.md`); dates on cards use one term ("Updated on"), details go in hover cards rather than plain tooltips.
+- Chips: `size="small"`.
 - Copy the pattern of a sibling service before inventing one; a pattern reused by several services moves to lib-vuetify once stable.
 
 ## Data and session

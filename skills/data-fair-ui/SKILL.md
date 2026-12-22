@@ -42,9 +42,9 @@ Details, snippets and accessibility: [references/ux-patterns.md](references/ux-p
 - No `variant="tonal"` in our code: alerts `outlined`, buttons `flat` or `text`, icons plain. A selected toggle is `primary` and `flat`.
 - Colours from the theme only. `info` is orange: a neutral message is `color="primary"` outlined, never `type="info"`. Anything AI is `secondary`.
 - Cards keep the `vuetifySessionOptions` defaults (`flat`, `border="sm"`, default radius: no `rounded="lg"`). Elevation 0 to 5 only.
-- Chips `size="small" density="compact"` by default.
+- Chips `size="small"`, without `density`. `text-medium-emphasis` for secondary text on `background` or `surface` only, never on a coloured background.
 - Density: forms keep the default density; buttons and other components take the density their context calls for. Keep similar components of a screen consistent. Never change it in passing.
-- Spacing classes in even steps (`pa-2`, `mt-4`, `ga-2`); fix odd ones in the lines you touch. Heights follow the content.
+- Spacing by role: step 1 inside an element (icon and its text), 2 between related elements, 4 between blocks, `mt-10 mb-4` on a section heading. No 3, 5 or other odd step (`references/visual.md`). Heights follow the content.
 - Typography with the MD3 classes (`text-title-medium`, `text-body-small`) and `font-weight-*`, never a `font-size`; `text-h6`, `text-caption`, `text-body-2` render nothing in Vuetify 4.
 - Vuetify components, props and classes before any custom CSS; icons from `@mdi/js`, never `mdi-*` strings.
 - `hide-details`: lib-vuetify's `vuetifySessionOptions` sets `hideDetails: 'auto'` as a global default (from the release that ships it): do not repeat it on fields; the space between fields comes from the layout. A UI without `vuetifySessionOptions` (openapi-viewer) sets `defaults.global.hideDetails: 'auto'` itself.
