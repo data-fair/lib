@@ -11,10 +11,12 @@ import { useScroll, useEventListener } from '@vueuse/core'
  * scrollable element when the growing region lives inside an `overflow: auto`
  * container.
  *
- * Following is driven by the bottom being in view (`arrivedState.bottom`), not
- * by scroll direction: when the content shrinks (a loader removed, a panel
- * collapsed) the browser clamps scrollTop upward, and a direction-based check
- * would mistake that for the user scrolling away and stop following for good.
+ * The bottom being in view (`arrivedState.bottom`) always resumes: when the content
+ * shrinks (a loader removed, a panel collapsed) the browser clamps scrollTop upward,
+ * which is not the user scrolling away. Out of view, a scroll stops only when the
+ * position moved since the last pin: the scroll event of a pin can arrive once the
+ * content has grown again below it. So a component that pins by itself must do it with
+ * the returned `pinToBottom`, never by setting scrollTop.
  *
  * "In view" allows a small margin (`bottomThreshold`): exact scrollTop rarely
  * reaches the very bottom (sub-pixel rounding) and live content keeps appending,
@@ -36,9 +38,12 @@ export const useAutoScrollBottom = (
   // even though it usually mounts scrolled to the top.
   const following = ref(true)
 
-  const { arrivedState, y } = useScroll(target, {
+  const { arrivedState, directions, y } = useScroll(target, {
     offset: { bottom: bottomThreshold },
-    onScroll: () => { following.value = arrivedState.bottom } // near bottom → follow, else stop
+    onScroll: () => {
+      if (arrivedState.bottom) following.value = true
+      else if (directions.top || directions.bottom) following.value = false
+    }
   })
 
   // A wheel-up reaches us even when the target can't scroll (short content, or
@@ -58,5 +63,5 @@ export const useAutoScrollBottom = (
 
   watch(growthSignal, () => { if (isActive() && following.value) pinToBottom() }, { flush: 'post' })
 
-  return { following }
+  return { following, pinToBottom }
 }
