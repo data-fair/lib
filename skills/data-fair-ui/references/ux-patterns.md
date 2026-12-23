@@ -23,6 +23,7 @@ The empty message waits for the end of the first fetch: test `loading` before te
 <df-layout-fetch-error
   v-if="listFetch.error.value"
   :error="listFetch.error.value"
+  :retry="listFetch.refresh"
 />
 <v-row v-else-if="listFetch.loading.value && !listFetch.data.value">
   <!-- skeletons -->
@@ -48,7 +49,7 @@ The empty message waits for the end of the first fetch: test `loading` before te
 
 - An empty list renders `df-layout-empty-state` (lib-vuetify): an icon, a sentence, and the create button when the user can create (`can-create`, `btn-to`, `btn-text`). With an active search, `has-search` and a sentence that names the filter as the cause.
 - A page whose main resource fetch fails, or that the user may not see, renders `df-layout-fetch-error` (lib-vuetify) with the error: it picks the 404, 403 or 500 illustration, the message and a back button.
-- A list whose fetch fails renders the error, never the empty state (see the chain above). A secondary fetch (a block of a page) shows an outlined `color="error"` alert with `getErrorMsg` in its place.
+- A list whose fetch fails renders the error, never the empty state (see the chain above). A list page passes `:retry="listFetch.refresh"`, which puts a "Réessayer" button in place of the back button: that one goes to `/`, a blank page in a service UI without a home route. A secondary fetch (a block of a page) shows an outlined `color="error"` alert with `getErrorMsg` in its place.
 - When the page renders the error, its `useFetch` takes `notifError: false`.
 - An embed whose fetch fails shows a message, never an empty block (a content-sized iframe would collapse to nothing).
 - An application whose configuration is incomplete renders a `v-empty-state` that says what to choose (`data-fair-app`).
@@ -171,6 +172,7 @@ Two-way choices (consent, accept or refuse) are two buttons of the same weight, 
 - Every visible text starts with a capital and is in sentence case: buttons, titles, empty states, error messages, enum labels, `aria-label` and `title` attributes. dayjs month and day names need `capitalize`. Technical identifiers and proper nouns keep their own casing.
 - No hardcoded text in a template, `aria-label`, `title`, chart label or notification: it goes in the component's `<i18n>` block, in every language.
 - An action names what it does and on what ("Delete the dataset", not "OK"); sibling actions share one verb form (French actions in the infinitive); no "Click here".
+- A creation action is "Créer un import" / "Create an import", never "Créer un nouvel import" / "Create a new import"; the same words in the right panel, the empty state and the title of the creation page. A renamed label is also looked for in the tests and in the texts given to the AI assistant.
 - No jargon or internal ids shown as titles.
 - Numbers and dates through the session locale (`useLocaleDayjs`, `n()` named formats or `formatNumber(value, locale)` of lib-utils), never a hand-written format; a non-breaking space before `%` comes from the number format, not from the message.
 - Plain sentences: no long dashes, no inflated adjectives.
