@@ -26,15 +26,15 @@
     "jsonwebtoken": "^9.0.2",
     "jwks-rsa": "^3.1.0",
     "pino": "^10.4.0",
-    "semver": "^7.6.3"
+    "semver": "^7.8.6"
   },
   "peerDependencies": {
+    "@playwright/test": "1",
     "mongodb": "7",
     "pino-pretty": "13",
     "prom-client": "15",
     "tough-cookie": "5",
-    "ws": "^8.23.0",
-    "@playwright/test": "1"
+    "ws": "^8.23.0"
   },
   "peerDependenciesMeta": {
     "mongodb": {
