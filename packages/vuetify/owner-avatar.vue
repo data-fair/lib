@@ -8,6 +8,8 @@
         v-bind="tooltipProps"
         :size="size"
         :image="avatarUrl"
+        :aria-label="label"
+        role="img"
         class="bg-transparent"
       />
     </template>
