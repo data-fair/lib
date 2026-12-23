@@ -34,6 +34,16 @@
           {{ t('switchAccount') }}
         </v-btn>
         <v-btn
+          v-if="retry"
+          color="primary"
+          variant="flat"
+          :prepend-icon="mdiRefresh"
+          @click="retry()"
+        >
+          {{ t('retry') }}
+        </v-btn>
+        <v-btn
+          v-else
           color="primary"
           variant="flat"
           :to="backTo"
@@ -49,7 +59,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { mdiChevronLeft } from '@mdi/js'
+import { mdiChevronLeft, mdiRefresh } from '@mdi/js'
 import { useSession } from '@data-fair/lib-vue/session.js'
 import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
 import DfThemedSvg from './themed-svg.vue'
@@ -57,8 +67,10 @@ import errorNotFoundSvg from './assets/svg/error-not-found.svg?raw'
 import errorForbiddenSvg from './assets/svg/error-forbidden.svg?raw'
 import errorServerSvg from './assets/svg/error-server.svg?raw'
 
-const { error, backTo = '/', backLabel } = defineProps<{
+const { error, backTo = '/', backLabel, retry } = defineProps<{
   error: any
+  /** For a list page: a retry button calling this function takes the place of the back button. */
+  retry?: () => unknown
   backTo?: string
   backLabel?: string
 }>()
@@ -134,10 +146,12 @@ fr:
   error: Une erreur indéterminée s'est produite
   switchAccount: Basculer le compte actif
   backToHome: Retour à l'accueil
+  retry: Réessayer
 en:
   notFound: The requested resource does not exist
   forbidden: You do not have permission to access this resource
   error: An unexpected error has occurred
   switchAccount: Switch active account
   backToHome: Back to home
+  retry: Retry
 </i18n>
